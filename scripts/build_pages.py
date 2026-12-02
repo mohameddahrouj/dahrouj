@@ -4,6 +4,9 @@ import pathlib, sys, json, re
 ROOT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parents[1]
 DESC_SITE = "Full-service Ottawa real estate agent with Right at Home Realty, Brokerage. Personal help selling, buying and leasing, relocating to Ottawa, newcomers to Canada, military postings and cottages near Ottawa."
 
+# FairFee page is paused. Set to True to bring back the page, menu item, home strip and footer note.
+SHOW_FAIRFEE = False
+
 FF_MARK = """<span class="ff-logo" aria-label="FairFee trademark"><span class="ff-word">Fair<b>Fee</b></span><sup>™</sup></span>"""
 
 def head(title, desc, extra=""):
@@ -28,7 +31,10 @@ def head(title, desc, extra=""):
 """
 
 NAV = [("home-value.html", "What’s my home worth?", "home-value"), ("market.html", "Ottawa Market", "market"),
-       ("moving-to-ottawa.html", "Moving to Ottawa", "moving"), ("fairfee.html", '<span class="ff-word">Fair<b>Fee</b></span><sup>™</sup>', "fairfee"), ("contact.html", "Contact", "contact")]
+       ("moving-to-ottawa.html", "Moving to Ottawa", "moving")]
+if SHOW_FAIRFEE:
+    NAV.append(("fairfee.html", '<span class="ff-word">Fair<b>Fee</b></span><sup>™</sup>', "fairfee"))
+NAV.append(("contact.html", "Contact", "contact"))
 
 def header(active):
     links = "\n".join(
@@ -51,6 +57,7 @@ def header(active):
 </header>
 """
 
+FF_TM = " FairFee™ is a trademark of its owner." if SHOW_FAIRFEE else ""
 FOOTER = f"""
 <footer class="foot">
   <div class="wrap foot-row">
@@ -69,7 +76,7 @@ FOOTER = f"""
     </nav>
     <div class="legal-text" id="legal-text">
       <p>Right at Home Realty, Brokerage, independently owned and operated, 14 Chamberlain Ave, Suite 101, Ottawa, ON K1S 1V9. Office 613-369-5199. Not intended to solicit buyers or sellers currently under contract with a brokerage.</p>
-      <p>MLS®, Multiple Listing Service® and REALTOR® are trademarks controlled by the Canadian Real Estate Association. FairFee™ is a trademark of its owner.</p>
+      <p>MLS®, Multiple Listing Service® and REALTOR® are trademarks controlled by the Canadian Real Estate Association.{FF_TM}</p>
     </div>
     <p class="foot-copy">© <span class="year">2026</span> Mohamed Dahrouj. All rights reserved.</p>
   </div>
@@ -151,6 +158,12 @@ def area_cards():
       </details>""")
     return "\n".join(out)
 
+FEE_STRIP = f"""    <a class="fee-strip" href="fairfee.html">
+      <span class="fee-strip-mark">{FF_MARK}</span>
+      <span class="fee-strip-text"><strong>A lower listing fee, in writing before you hire us.</strong> <span>Full service, same as always.</span></span>
+      <span class="link fee-strip-go">See our fees <span aria-hidden="true">→</span></span>
+    </a>
+""" if SHOW_FAIRFEE else ""
 HOME = f"""
 <main id="main">
   <section class="wrap hero-wrap">
@@ -177,12 +190,7 @@ HOME = f"""
       <div class="tile"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="14" height="6" rx="1.5"/><path d="M17 6h3v5.5h-8V15"/><rect x="10.5" y="15" width="3" height="6" rx="1"/></svg><h3>Staging &amp; paint</h3><p>Ready for buyers on day one</p></div>
       <div class="tile"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.8"/></svg><h3>Photos &amp; video</h3><p>Professional media for every listing</p></div>
     </div>
-    <a class="fee-strip" href="fairfee.html">
-      <span class="fee-strip-mark">{FF_MARK}</span>
-      <span class="fee-strip-text"><strong>A lower listing fee, in writing before you hire us.</strong> <span>Full service, same as always.</span></span>
-      <span class="link fee-strip-go">See our fees <span aria-hidden="true">→</span></span>
-    </a>
-  </section>
+{FEE_STRIP}  </section>
 
   <section class="wrap section help-more">
     <h2>Moving to Ottawa, or out to the lake?</h2>
@@ -959,8 +967,12 @@ pages = {
     "home-value.html": head("What’s My Home Worth? Free Ottawa Home Valuation", "Get a free, no-obligation value for your Ottawa home based on recent sales nearby. Just send your address.") + header("home-value") + HOMEVALUE,
     "contact.html": head("Contact | Ottawa Real Estate", "Talk to us about selling, buying or leasing a home in Ottawa. Our office is in the Glebe.") + header("contact") + CONTACT,
     "privacy.html": head("Privacy | dahrouj.com", "How dahrouj.com collects, uses and protects the information you send us.") + header("privacy") + PRIVACY,
-    "fairfee.html": head("Our Fees | Proud FairFee™ Agent", "A proud FairFee™ agent in Ottawa: a lower listing fee with full service, in writing before you hire us. Your home, you call the shots.") + header("fairfee") + FAIRFEE,
 }
+if SHOW_FAIRFEE:
+    pages["fairfee.html"] = head("Our Fees | Proud FairFee™ Agent", "A proud FairFee™ agent in Ottawa: a lower listing fee with full service, in writing before you hire us. Your home, you call the shots.") + header("fairfee") + FAIRFEE
+else:
+    (ROOT / "fairfee.html").write_text('<!DOCTYPE html>\n<html lang="en-CA">\n<head>\n  <meta charset="utf-8">\n  <meta name="robots" content="noindex">\n  <title>dahrouj.com</title>\n  <link rel="canonical" href="https://www.dahrouj.com/">\n  <meta http-equiv="refresh" content="0; url=./">\n</head>\n<body><p><a href="./">Go to dahrouj.com</a></p></body>\n</html>\n')
+    print("wrote fairfee.html (redirect to home while paused)")
 geo = json.loads((ROOT / "assets/img/office-map.json").read_text()) if (ROOT / "assets/img/office-map.json").exists() else {"lat": 45.4047, "lon": -75.69}
 svg_map = (ROOT / "assets/img/office-map.svg").read_text()
 for name, html in pages.items():
