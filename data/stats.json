@@ -1,72 +1,72 @@
 {
-  "month": "2026-10",
-  "label": "October 2026",
-  "compareLabel": "October 2025",
-  "released": "2026-11-05",
+  "month": "2026-11",
+  "label": "November 2026",
+  "compareLabel": "November 2025",
+  "released": "2026-12-04",
   "source": "Ottawa Real Estate Board (OREB)",
-  "sourceUrl": "https://www.oreb.ca/wp-content/uploads/2026/11/OREB_MarketUpdate_HLP_October26.pdf",
+  "sourceUrl": "https://www.oreb.ca/wp-content/uploads/2026/12/OREB_MarketUpdate_HLP_November26.pdf",
   "market": {
     "sales": {
-      "value": 1048,
-      "yoy": -10.7
+      "value": 852,
+      "yoy": -3.5
     },
     "averagePrice": {
-      "value": 678512,
-      "yoy": -4.5
+      "value": 668321,
+      "yoy": -1.7
     },
     "medianPrice": {
-      "value": 622000,
-      "yoy": -3.9
+      "value": 620000,
+      "yoy": -0.8
     },
     "newListings": {
-      "value": 2382,
-      "yoy": -1.2
+      "value": 1588,
+      "yoy": 8.3
     },
     "activeListings": {
-      "value": 4582,
-      "yoy": 6.4
+      "value": 4009,
+      "yoy": 5.8
     },
     "monthsOfInventory": {
-      "value": 4.4,
-      "lastYear": 3.7
+      "value": 4.7,
+      "lastYear": 4.3
     },
     "daysOnMarket": {
-      "value": 25.5,
-      "lastYear": 25
+      "value": 34,
+      "lastYear": 27
     },
     "saleToListRatio": {
-      "value": 97.5,
-      "lastYear": 97.9
+      "value": 97.2,
+      "lastYear": 97.7
     },
     "benchmarkPrice": {
-      "value": 616900,
-      "yoy": -1.3
+      "value": 607100,
+      "yoy": -2.3
     }
   },
   "benchmarkByType": [
     {
       "type": "Single family",
-      "value": 699200,
-      "yoy": -0.8
+      "value": 687400,
+      "yoy": -2.2
     },
     {
       "type": "Townhouse",
-      "value": 539800,
-      "yoy": -4.3
+      "value": 533200,
+      "yoy": -3.5
     },
     {
       "type": "Apartment",
-      "value": 377500,
-      "yoy": -5.3
+      "value": 371800,
+      "yoy": -6.7
     }
   ],
   "yearToDate": {
     "sales": {
-      "value": 11335,
-      "yoy": -7.3
+      "value": 12185,
+      "yoy": -7.0
     },
     "averagePrice": {
-      "value": 695598,
+      "value": 693719,
       "yoy": -0.8
     }
   }
