@@ -1,6 +1,6 @@
 """Make the 1200x630 link preview images in assets/img/share.
 Run from anywhere: python3 scripts/make_share_images.py (needs: pip install playwright pillow; playwright install chromium)."""
-import json, pathlib, html, tempfile
+import json, pathlib, html, sys, tempfile
 from playwright.sync_api import sync_playwright
 from PIL import Image
 SITE = pathlib.Path(__file__).resolve().parents[1]
@@ -21,6 +21,9 @@ CARDS = {
  "market":     dict(art="bars", title="Ottawa real estate market", sub="Monthly numbers from the Ottawa Real Estate Board"),
  "calculators":dict(art="icons", title="Home buying calculators", sub="Land transfer tax, mortgage payments and affordability"),
  "cottages":   dict(art="lakes", title="Buying a cottage near Ottawa", sub="Rideau Lakes, Lanark County, Calabogie and the Ottawa Valley"),
+ "selling":    dict(photo="ottawa2.jpg", pos="70% 60%", title="Selling a home in Ottawa", sub="The steps, the costs and how long it takes"),
+ "buying":     dict(photo="hero-canal.webp", pos="85% 70%", title="Buying a home in Ottawa", sub="The steps, the cash you’ll need and first-time buyer programs"),
+ "neighbourhoods": dict(art="map", title="Ottawa neighbourhoods, compared", sub="Homes, transit and what to check in nine areas"),
  "fairfee":    dict(art="fairfee", title="Your home.<br>You call the shots.", sub="A lower listing fee, in writing before you hire us"),
 }
 def art(kind):
@@ -31,6 +34,9 @@ def art(kind):
         return '<div class="icons">' + "".join(f'<div class="ico">{I(ICONS[k])}</div>' for k in ["receipt", "house", "wallet"]) + "</div>"
     if kind == "lakes":
         return '<div class="lakes">' + "".join(f'<div class="lake"><svg viewBox="0 0 100 100"><path d="{v["d"]}"/></svg><span>{html.escape(v["lake"])}</span></div>' for v in lakes.values()) + "</div>"
+    if kind == "map":
+        import guide_pages
+        return f'<div class="map">{guide_pages.ottawa_map()}</div>'
     if kind == "fairfee":
         return '<div class="ffmark">Fair<b>Fee</b><sup>™</sup></div>'
     return ""
@@ -68,6 +74,10 @@ h1 {{ margin:auto 0 18px; font-size:{'64' if right else '66'}px; line-height:1.0
 .lake svg {{ width:150px; height:150px; }}
 .lake path {{ fill:rgba(185,162,242,.22); stroke:#D9CCFA; stroke-width:.9; stroke-linejoin:round; }}
 .lake span {{ display:block; font-size:15px; color:rgba(255,255,255,.75); margin-top:2px; }}
+.map {{ width:560px; flex:none; margin-right:60px; }}
+.map path {{ fill:none; stroke-linecap:round; }} .map .om-land, .map .om-hit, .map .om-lbl, .map .om-hill, .map .om-rail, .map .om-case {{ display:none; }}
+.map .om-river, .map .om-lake, .map .om-rideau, .map .om-canal {{ stroke:#4C3A8C; }} .map .om-river {{ stroke-width:26; }} .map .om-lake {{ stroke-width:58; }} .map .om-rideau {{ stroke-width:9; }} .map .om-canal {{ stroke-width:5; }}
+.map .om-road {{ stroke:rgba(217,204,250,.35); stroke-width:4; }} .map .om-dot {{ fill:#D9CCFA; }} .map text {{ fill:#fff; font:700 30px SG; }}
 .ffmark {{ font-size:96px; letter-spacing:-.03em; font-weight:500; color:#fff; }}
 .ffmark b {{ font-weight:800; }} .ffmark sup {{ font-size:34px; font-weight:600; vertical-align:top; position:relative; top:12px; }}
 </style></head><body><div class="card">{bg}
@@ -80,7 +90,9 @@ _logo = Image.open(SITE / "assets/img/dahrouj-logo.png").convert("RGBA")
 _white = Image.new("RGBA", _logo.size, (255, 255, 255, 255)); _white.putalpha(_logo.split()[3]); _white.save(TMP / "logo-white.png")
 with sync_playwright() as pw:
     b = pw.chromium.launch(); pg = b.new_page(viewport={"width": 1200, "height": 630})
+    only = sys.argv[1:]  # e.g. make_share_images.py selling buying
     for name, c in CARDS.items():
+        if only and name not in only: continue
         f = TMP / f"{name}.html"; f.write_text(page(c))
         pg.goto(f.resolve().as_uri()); pg.wait_for_timeout(500)
         pg.screenshot(path=str(TMP / f"{name}.png"))

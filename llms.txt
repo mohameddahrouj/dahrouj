@@ -9,7 +9,10 @@
 ## Pages
 
 - [Home](https://www.dahrouj.com/): services for selling, buying, leasing and investing
-- [Ottawa Market](https://www.dahrouj.com/market.html): monthly Ottawa Real Estate Board statistics and neighbourhood guides
+- [Selling a home in Ottawa](https://www.dahrouj.com/selling.html): steps, costs, current time to sell and common questions
+- [Buying a home in Ottawa](https://www.dahrouj.com/buying.html): steps, minimum down payment and land transfer tax at current Ottawa prices, first-time buyer programs
+- [Ottawa neighbourhoods](https://www.dahrouj.com/neighbourhoods.html): Kanata, Stittsville, Barrhaven, Riverside South, Findlay Creek, Orléans, Manotick, Westboro and the Glebe compared by homes, transit and what to check, with a map
+- [Ottawa Market](https://www.dahrouj.com/market.html): monthly Ottawa Real Estate Board statistics, prices by home type and how fast homes are selling
 - [Moving to Ottawa](https://www.dahrouj.com/moving-to-ottawa.html): relocation, newcomers to Canada and military postings
 - [Cottages](https://www.dahrouj.com/cottages.html): buying a cottage near Ottawa
 - [What's my home worth?](https://www.dahrouj.com/home-value.html): free home valuation, just send the address

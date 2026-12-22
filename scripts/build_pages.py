@@ -1,8 +1,8 @@
 """Write the static pages with one shared header and footer."""
 import pathlib, sys, json, re
+import guide_pages as guides
 
 ROOT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parents[1]
-DESC_SITE = "Full-service Ottawa real estate agent with Right at Home Realty, Brokerage. Personal help selling, buying and leasing, relocating to Ottawa, newcomers to Canada, military postings and cottages near Ottawa."
 
 # FairFee page is paused. Set to True to bring back the page, menu item, home strip and footer note.
 SHOW_FAIRFEE = False
@@ -26,6 +26,7 @@ def head(title, desc, extra=""):
   <link rel="icon" href="assets/img/favicon-32x32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/schibsted-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/schibsted-grotesk-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/site.css">{extra}
 </head>
 """
@@ -111,52 +112,19 @@ LD = """
       {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Free home valuation", "areaServed": "Ottawa"}}
     ],
     "sameAs": ["https://www.instagram.com/dahroujrealestate"]}
-  </script>"""
+  </script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "@id": "https://www.dahrouj.com/#site", "name": "dahrouj.com", "url": "https://www.dahrouj.com/", "inLanguage": "en-CA", "publisher": {"@id": "https://www.dahrouj.com/#agent"}}</script>"""
 
-AREAS = [
-    ("kanata", "Kanata", "West end",
-     "A large west-end suburb built around the Kanata North tech park, with established neighbourhoods like Kanata Lakes, Beaverbrook, Bridlewood and Morgan’s Grant.",
-     "Detached family homes and townhomes, close to the Canadian Tire Centre, Kanata Centrum and the Queensway."),
-    ("stittsville", "Stittsville", "West end",
-     "Just southwest of Kanata, with a village-style main street and newer subdivisions growing around it.",
-     "Mostly newer detached homes and townhomes, with the Trans Canada Trail running through town."),
-    ("barrhaven", "Barrhaven", "South end",
-     "One of Ottawa’s biggest family suburbs, including Stonebridge and Half Moon Bay, with its own shopping, schools and recreation centres.",
-     "Detached homes and townhomes, many built in the last twenty years."),
-    ("findlay-creek", "Findlay Creek", "South end",
-     "A newer community off Bank Street and Leitrim Road near the airport, with parks, trails and new schools.",
-     "Mostly newer townhomes and detached homes, popular with first-time buyers moving up."),
-    ("riverside-south", "Riverside South", "South end",
-     "A growing community along the Rideau River, across from Barrhaven and connected to the O-Train’s Trillium Line.",
-     "Newer detached homes and townhomes, with more construction under way."),
-    ("orleans", "Orléans", "East end",
-     "A large, bilingual east-end community along the Ottawa River, with established and newer neighbourhoods side by side.",
-     "A wide mix, from older bungalows and split-levels to new townhomes."),
-    ("manotick", "Manotick", "Rural south",
-     "A historic village on the Rideau River, known for Watson’s Mill and its quiet, small-town feel.",
-     "Larger lots, estate homes and waterfront properties within reach of the city."),
-    ("westboro", "Westboro", "Inner west",
-     "A walkable inner-city neighbourhood centred on Richmond Road shops and restaurants, close to the Ottawa River pathways.",
-     "Older homes, modern infill and condos."),
-    ("glebe", "The Glebe", "Central",
-     "Our home base. A central neighbourhood between Bank Street, Lansdowne Park and the Rideau Canal.",
-     "Older brick homes, semis and low-rise condos in walking distance of downtown."),
-]
+AREAS = guides.AREAS  # written in guide_pages.py
 
 CTA = """<div class="actions"><a class="btn" href="contact.html">Let’s talk</a><a class="btn btn-quiet" href="home-value.html">What’s my home worth?</a></div>"""
 
 def SEARCH_CTA(tag):
     return f"""<div class="actions"><a class="btn" href="contact.html#{tag}">Start my custom search</a><a class="btn btn-quiet" href="contact.html">Let’s talk</a></div>"""
 
-def area_cards():
-    out = []
-    for slug, name, region, about, homes in AREAS:
-        out.append(f"""      <details class="area" id="{slug}">
-        <summary><span class="area-name">{name}</span><span class="area-region">{region}</span></summary>
-        <p>{about}</p>
-        <p class="area-homes">{homes}</p>
-      </details>""")
-    return "\n".join(out)
+def area_chips(prefix="", ids=False):
+    """ids keeps old links such as market.html#kanata landing in the right place."""
+    return "\n".join(f'        <li{f" id={chr(34)}{s}{chr(34)}" if ids else ""}><a href="{prefix}#{s}">{n}</a></li>' for s, n, *_ in AREAS)
 
 FEE_STRIP = f"""    <a class="fee-strip" href="fairfee.html">
       <span class="fee-strip-mark">{FF_MARK}</span>
@@ -169,8 +137,10 @@ HOME = f"""
   <section class="wrap hero-wrap">
     <div class="hero">
       <picture>
+        <source media="(max-width: 700px)" type="image/avif" srcset="assets/img/hero-canal-tall.avif">
         <source media="(max-width: 700px)" srcset="assets/img/hero-canal-tall.webp">
-        <img class="hero-bg" src="assets/img/hero-canal.webp" srcset="assets/img/hero-canal-1400.webp 1400w, assets/img/hero-canal.webp 2400w" sizes="100vw" width="2400" height="1350" alt="" fetchpriority="high">
+        <source type="image/avif" srcset="assets/img/hero-canal-1400.avif 1400w, assets/img/hero-canal.avif 2400w" sizes="100vw">
+        <img class="hero-bg" src="assets/img/hero-canal.webp" srcset="assets/img/hero-canal-1400.webp 1400w, assets/img/hero-canal.webp 2400w" sizes="100vw" width="2400" height="1350" alt="The Rideau Canal in downtown Ottawa, with Parliament and the Château Laurier" fetchpriority="high">
       </picture>
       <div class="hero-text">
         <h1>Your next move in Ottawa, handled personally.</h1>
@@ -183,8 +153,8 @@ HOME = f"""
   <section id="services" class="wrap section">
     <h2>Everything handled for you</h2>
     <div class="tiles">
-      <div class="tile"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3"/><path d="M5 5h12l-2.5 3.5L17 12H5"/></svg><h3>Selling</h3><p>A plan, a price and a full launch</p></div>
-      <a class="tile tile-link" href="calculators.html#afford"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15.5" r="4.5"/><path d="M11.2 12.3 20 3.5"/><path d="M17 6.5l3 3"/><path d="M14.6 8.9l2 2"/></svg><h3>Buying</h3><p>Find it, price it, win it</p><span class="tile-more">See what you can afford →</span></a>
+      <a class="tile tile-link" href="selling.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3"/><path d="M5 5h12l-2.5 3.5L17 12H5"/></svg><h3>Selling</h3><p>A plan, a price and a full launch</p><span class="tile-more">How selling works&nbsp;→</span></a>
+      <a class="tile tile-link" href="buying.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15.5" r="4.5"/><path d="M11.2 12.3 20 3.5"/><path d="M17 6.5l3 3"/><path d="M14.6 8.9l2 2"/></svg><h3>Buying</h3><p>Find it, price it, win it</p><span class="tile-more">How buying works&nbsp;→</span></a>
       <div class="tile"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="10" height="18" rx="1"/><path d="M14 9h6v12h-6"/><path d="M7.5 7h3M7.5 11h3M7.5 15h3"/></svg><h3>Leasing &amp; investing</h3><p>Rentals, tenants and the numbers</p></div>
       <div class="tile"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M6 21v-7"/><path d="M11 21V5"/><path d="M16 21v-10"/><path d="M21 21v-4"/></svg><h3>Pricing research</h3><p>Recent sales on your street</p></div>
       <div class="tile"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="14" height="6" rx="1.5"/><path d="M17 6h3v5.5h-8V15"/><rect x="10.5" y="15" width="3" height="6" rx="1"/></svg><h3>Staging &amp; paint</h3><p>Ready for buyers on day one</p></div>
@@ -195,28 +165,36 @@ HOME = f"""
   <section class="wrap section help-more">
     <h2>Moving to Ottawa, or out to the lake?</h2>
     <div class="next-links">
-      <a class="next" href="moving-to-ottawa.html#relocating"><span class="h3">Relocating to Ottawa</span><span>New job or transfer? We’ll match neighbourhoods to your commute, schools and budget, and can show homes by video.</span></a>
-      <a class="next" href="moving-to-ottawa.html#newcomers"><span class="h3">Newcomers to Canada</span><span>Buying or renting your first Canadian home, explained step by step, from mortgages to closing.</span></a>
-      <a class="next" href="moving-to-ottawa.html#military"><span class="h3">Military postings</span><span>Posted to Ottawa or posted out? We work to your report date and relocation paperwork.</span></a>
-      <a class="next" href="cottages.html"><span class="h3">Cottages near Ottawa</span><span>Rideau Lakes, Calabogie, Lanark County and the Ottawa Valley, with the checks waterfront needs.</span></a>
+      <a class="next" href="moving-to-ottawa.html#relocating"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M3 12.5h18"/><path d="M12 11.5v2"/></svg><span class="h3">Relocating to Ottawa</span><span>New job or transfer? We’ll match neighbourhoods to your commute, schools and budget, and can show homes by video.</span></a>
+      <a class="next" href="moving-to-ottawa.html#newcomers"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-4.5"/><path d="M12 16.5 7.6 17.3l.6-1.9-5.2-4.1 1.6-.9-1-3.2 2.8.6.8-1.7 2.9 2.6-.8-4.8 2.1 1.1L12 2.5l1.6 2.5 2.1-1.1-.8 4.8 2.9-2.6.8 1.7 2.8-.6-1 3.2 1.6.9-5.2 4.1.6 1.9z"/></svg><span class="h3">Newcomers to Canada</span><span>Buying or renting your first Canadian home, explained step by step, from mortgages to closing.</span></a>
+      <a class="next" href="moving-to-ottawa.html#military"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="9" width="19" height="10" rx="5"/><path d="M8.5 9V7.5A1.5 1.5 0 0 1 10 6h4a1.5 1.5 0 0 1 1.5 1.5V9"/><path d="M8 9v10M16 9v10"/></svg><span class="h3">Military postings</span><span>Posted to Ottawa or posted out? We work to your report date and relocation paperwork.</span></a>
+      <a class="next" href="cottages.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9c1.5-1.3 3-1.3 4.5 0s3 1.3 4.5 0 3-1.3 4.5 0 3 1.3 4.5 0"/><path d="M3 14c1.5-1.3 3-1.3 4.5 0s3 1.3 4.5 0 3-1.3 4.5 0 3 1.3 4.5 0"/><path d="M3 19c1.5-1.3 3-1.3 4.5 0s3 1.3 4.5 0 3-1.3 4.5 0 3 1.3 4.5 0"/></svg><span class="h3">Cottages near Ottawa</span><span>Rideau Lakes, Calabogie, Lanark County and the Ottawa Valley, with the checks waterfront needs.</span></a>
     </div>
   </section>
 
   <section class="wrap section snapshot">
     <div class="split-head">
-      <h2>Ottawa market, <span data-stat="label">September 2026</span></h2>
+      <h2>HOME_STATS_TITLE</h2>
       <span class="snap-links"><a class="link" href="market.html">See the full report</a><a class="link" href="market.html#alerts">Get sales updates for your area</a></span>
     </div>
-    <dl class="figures">
-      <div><dt>Average sale price</dt><dd data-stat="averagePrice">$685,640</dd><dd class="sub" data-stat="averagePriceChange">−1.0% from a year ago</dd></div>
-      <div><dt>Homes sold</dt><dd data-stat="sales">1,010</dd><dd class="sub" data-stat="salesChange">−6.6% from a year ago</dd></div>
-      <div><dt>Months of inventory</dt><dd data-stat="moi">4.8</dd><dd class="sub" data-stat="moiChange">4.1 a year ago</dd></div>
+    <dl class="kpis guide-kpis">
+HOME_KPIS
     </dl>
-    <div class="areas-teaser">
-      <h3>Where we work</h3>
+    <p class="fine guide-note">Source: Ottawa Real Estate Board (OREB), all of Ottawa.</p>
+  </section>
+
+  <section class="wrap section where" aria-labelledby="where-we-work">
+    <div class="where-copy">
+      <h2 id="where-we-work">Where we work</h2>
+      <p>From the west-end suburbs to the inner city. Pick an area to see its homes, how you’d get around and what to check.</p>
       <ul class="chips">
-{chr(10).join(f'        <li><a href="market.html#{s}">{n}</a></li>' for s, n, *_ in AREAS)}
+{area_chips("neighbourhoods.html")}
       </ul>
+      <a class="link" href="neighbourhoods.html">Compare all nine neighbourhoods</a>
+    </div>
+    <div class="map-card">
+      {guides.ottawa_map("neighbourhoods.html")}
+      {guides.MAP_KEY}
     </div>
   </section>
 
@@ -230,66 +208,6 @@ HOME = f"""
 </main>
 """
 
-NEIGHBOURHOODS = f"""
-<main id="main">
-  <section class="wrap page-head">
-    <h1>Ottawa neighbourhoods</h1>
-    <p class="lede">From the west-end suburbs to the inner city, these are the areas we buy and sell in most. Ask us about any of them, or one that isn’t listed.</p>
-  </section>
-  <section class="wrap section areas">
-{area_cards()}
-  </section>
-  <section class="band">
-    <div class="wrap section closing">
-      <h2>Weighing two neighbourhoods?</h2>
-      <p>We’ll pull recent sales for both so you can compare prices, how fast homes are selling and what your budget gets you.</p>
-      {CTA}
-    </div>
-  </section>
-</main>
-"""
-
-MARKET_TMPL = """
-<main id="main" class="wrap">
-  <section class="page-head">
-    <h1>Ottawa market, <span id="mk-month">September 2026</span></h1>
-    <p id="mk-summary" class="lede">Monthly numbers from the Ottawa Real Estate Board.</p>
-  </section>
-  <section class="section market-grid">
-    <div class="table-wrap">
-      <table class="stats">
-        <thead>
-          <tr><th scope="col">Citywide</th><th scope="col" id="mk-col-now">This month</th><th scope="col">vs a year ago</th></tr>
-        </thead>
-        <tbody id="mk-rows"></tbody>
-      </table>
-      <details class="more-stats">
-        <summary>More stats</summary>
-        <table class="stats"><tbody id="mk-more"></tbody></table>
-      </details>
-    </div>
-    <div class="types">
-      <h2 class="h3">Benchmark price by home type</h2>
-      <ul id="mk-types" class="bars"></ul>
-      <p class="fine">The benchmark (MLS® Home Price Index) tracks a typical home, so it moves less than the average price when the mix of sales changes.</p>
-    </div>
-  </section>
-  <p class="source" id="mk-source"></p>
-  <section class="section neighbourhoods" id="neighbourhoods" aria-labelledby="nb-h">
-    <h2 id="nb-h">Neighbourhoods</h2>
-    <p class="fine">Areas we work in across Ottawa. Tap one to learn more, or ask about one that isn’t listed.</p>
-    <div class="areas">
-AREA_CARDS
-    </div>
-  </section>
-  <section class="section closing market-close">
-    <h2>Want the numbers for your street?</h2>
-    <p>We’ll pull recent sales near you, or compare two neighbourhoods side by side.</p>
-    CTA_PAIR
-  </section>
-</main>
-"""
-
 def num_field(id_, label, value, step="1000", prefix="$", suffix="", extra=""):
     pre = f'<span class="affix">{prefix}</span>' if prefix else ""
     suf = f'<span class="affix">{suffix}</span>' if suffix else ""
@@ -298,7 +216,7 @@ def num_field(id_, label, value, step="1000", prefix="$", suffix="", extra=""):
 CALCULATORS = f"""
 <main id="main" class="wrap">
   <section class="page-head">
-    <h1>Calculators</h1>
+    <h1>Home buying calculators</h1>
     <p class="lede">Quick estimates for buying in Ottawa. Your lender and lawyer will confirm the exact numbers.</p>
     <div class="tabs calc-tabs" role="tablist" aria-label="Choose a calculator" data-tabs>
       <button role="tab" id="t-ltt" aria-controls="ltt" aria-selected="true"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3L6 21z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>Land transfer</span></button>
@@ -551,18 +469,22 @@ FAIRFEE = f"""
 
 MOVING = """
 <main id="main">
-  <section class="wrap page-head">
+  <section class="wrap page-head has-photo">
+    <div class="head-copy">
     <h1>Moving to Ottawa</h1>
     <p class="lede">Whether you’re relocating for work, arriving in Canada, or moving on a military posting, we help you find the right neighbourhood and the right home, often before you’ve set foot in the city.</p>
     <nav class="jump" aria-label="On this page">
       <a href="#relocating">Relocating</a><a href="#newcomers">Newcomers to Canada</a><a href="#military">Military postings</a><a href="#faq">Questions</a>
     </nav>
+    </div>
+    HEAD_PHOTO
   </section>
 
   <section class="wrap section topic" id="relocating" aria-labelledby="rel-h">
     <div class="topic-intro">
       <div class="topic-head"><svg class="topic-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M3 12.5h18"/><path d="M12 11.5v2"/></svg><h2 id="rel-h">Relocating to Ottawa for work</h2></div>
       <p>Ottawa’s big employers are spread out: federal departments downtown and in Gatineau, the Kanata North tech park in the west end, hospitals and universities in the core. Where you work shapes where you’ll want to live.</p>
+      <p class="topic-link"><a class="link" href="neighbourhoods.html">Compare Ottawa neighbourhoods →</a></p>
       <p class="topic-link"><a class="link" href="calculators.html#afford">See what you can afford →</a></p>
     </div>
     <ul class="checks">
@@ -602,7 +524,7 @@ MOVING = """
     </ul>
   </section>
 
-  <p class="wrap cottage-nudge"><a class="link" href="cottages.html">Looking for a cottage too? See cottages near Ottawa →</a></p>
+  <div class="wrap"><p class="cottage-nudge"><a class="link" href="cottages.html">Looking for a cottage too? See cottages near Ottawa →</a></p></div>
 
   <section class="band">
     <div class="wrap section faq" id="faq" aria-labelledby="faq-h">
@@ -621,7 +543,7 @@ MOVING = """
 
 MOVING_FAQ = [
     ("Can you help me buy a home in Ottawa before I move there?",
-     "Yes. We shortlist neighbourhoods and homes for you, tour them by live video, and handle offers and paperwork remotely, so many clients buy before they arrive."),
+     "Yes. We shortlist neighbourhoods and homes for you, tour them by live video, and handle offers and paperwork remotely, so you can buy before you arrive."),
     ("Which Ottawa neighbourhoods are good for families relocating?",
      "It depends on where you’ll work and your budget. Kanata, Stittsville, Barrhaven, Findlay Creek, Riverside South and Orléans are popular family suburbs, while the Glebe and Westboro suit people who want to walk to shops and downtown."),
     ("Can newcomers to Canada get a mortgage?",
@@ -757,15 +679,18 @@ def mk_summary(m):
         s += "Buyers have more choice and more room to negotiate." if dm > 0 else "Well-priced homes are moving quickly."
     return s.strip()
 
-def market_page(st):
-    m = st["market"]; short = st["compareLabel"].split()[0][:3] + ". " + st["compareLabel"].split()[1]
+def kpi_tiles(m):
     kpis = [
         ("sales", "Homes sold", f'{m["sales"]["value"]:,}', change(m["sales"]["yoy"])),
         ("averagePrice", "Average sale price", money(m["averagePrice"]["value"]), change(m["averagePrice"]["yoy"])),
         ("benchmarkPrice", "Typical home price", money(m["benchmarkPrice"]["value"]), change(m["benchmarkPrice"]["yoy"])),
         ("activeListings", "Homes for sale", f'{m["activeListings"]["value"]:,}', change(m["activeListings"]["yoy"])),
     ]
-    tiles = "\n".join(f'''      <div class="kpi"><dt>{SVG(MK_ICONS[k])}{label}</dt><dd class="kpi-val">{val}</dd><dd>{chg}</dd></div>''' for k, label, val, chg in kpis)
+    return "\n".join(f'''      <div class="kpi"><dt>{SVG(MK_ICONS[k])}{label}</dt><dd class="kpi-val">{val}</dd><dd>{chg}</dd></div>''' for k, label, val, chg in kpis)
+
+def market_page(st):
+    m = st["market"]; short = st["compareLabel"].split()[0][:3] + ". " + st["compareLabel"].split()[1]
+    tiles = kpi_tiles(m)
 
     # Market balance meter: months of inventory on a 0-8 scale (rule of thumb: under 4 sellers', 4-6 balanced, over 6 buyers')
     moi = m["monthsOfInventory"]; pos = lambda v: min(max(v, 0), 8) / 8 * 100
@@ -806,7 +731,7 @@ def market_page(st):
     return f'''
 <main id="main" class="wrap">
   <section class="page-head">
-    <h1>Ottawa market, {st['label']}</h1>
+    <h1>Ottawa real estate market, {st['label']}</h1>
     <p class="lede mk-summary">{mk_summary(m)}</p>
   </section>
 
@@ -853,10 +778,11 @@ def market_page(st):
 
   <section class="section neighbourhoods" id="neighbourhoods" aria-labelledby="nb-h">
     <h2 id="nb-h">Neighbourhoods</h2>
-    <p class="fine">Areas we work in across Ottawa. Tap one to learn more, or ask about one that isn’t listed.</p>
-    <div class="areas">
-{area_cards()}
-    </div>
+    <p>These are citywide numbers. See what the homes are like in each area, how you’d get around and what to check.</p>
+    <ul class="chips">
+{area_chips("neighbourhoods.html", ids=True)}
+    </ul>
+    <p><a class="link" href="neighbourhoods.html">Compare all nine neighbourhoods</a></p>
   </section>
 
   <section class="section alerts" id="alerts" aria-labelledby="al-h">
@@ -893,15 +819,9 @@ def market_page(st):
 
 MARKET = market_page(ST)
 
-# Home page snapshot uses the same numbers
-_m = ST["market"]
-_snap = {"label": ST["label"], "averagePrice": money(_m["averagePrice"]["value"]),
-         "averagePriceChange": f'{_m["averagePrice"]["yoy"]:+.1f}% from a year ago'.replace("-", "−"),
-         "sales": f'{_m["sales"]["value"]:,}', "salesChange": f'{_m["sales"]["yoy"]:+.1f}% from a year ago'.replace("-", "−"),
-         "moi": f'{_m["monthsOfInventory"]["value"]:.1f}', "moiChange": f'{_m["monthsOfInventory"]["lastYear"]:.1f} a year ago'}
-for _k, _v in _snap.items():
-    HOME = re.sub(rf'(data-stat="{_k}">)[^<]*(<)', lambda mm: mm.group(1) + _v + mm.group(2), HOME)
-MOVING = MOVING.replace("{CTA}", CTA).replace("{SEARCH_MOVE}", SEARCH_CTA("search"))
+# Home page snapshot uses the same tiles
+HOME = HOME.replace("HOME_STATS_TITLE", f"Ottawa market, {ST['label']}").replace("HOME_KPIS", kpi_tiles(ST["market"]))
+MOVING = MOVING.replace("HEAD_PHOTO", guides.photo("parliament-fall", "Parliament Hill above the Ottawa River in autumn", True)).replace("{CTA}", CTA).replace("{SEARCH_MOVE}", SEARCH_CTA("search"))
 COTTAGES = COTTAGES.replace("{CTA}", CTA).replace("{SEARCH_COTTAGE}", SEARCH_CTA("cottage"))
 
 PRIVACY = """
@@ -955,19 +875,37 @@ SHARE = {
     "market.html": ("market.jpg", "Bar chart graphic with the words: Ottawa real estate market"),
     "calculators.html": ("calculators.jpg", "Calculator icons with the words: Home buying calculators"),
     "cottages.html": ("cottages.jpg", "Outlines of four lakes near Ottawa with the words: Buying a cottage near Ottawa"),
+    "selling.html": ("selling.jpg", "Parliament Hill with the words: Selling a home in Ottawa"),
+    "buying.html": ("buying.jpg", "Rideau Canal with the words: Buying a home in Ottawa"),
+    "neighbourhoods.html": ("neighbourhoods.jpg", "Map of Ottawa with the words: Ottawa neighbourhoods, compared"),
     "fairfee.html": ("fairfee.jpg", "FairFee wordmark with the words: Your home. You call the shots."),
 }
 
-pages = {
-    "index.html": head("Ottawa Real Estate, Handled Personally", DESC_SITE, LD) + header("home") + HOME,
-    "market.html": head("Ottawa Real Estate Market: Monthly Stats & Neighbourhoods", "Monthly Ottawa real estate numbers from the Ottawa Real Estate Board, plus guides to Kanata, Stittsville, Barrhaven, Findlay Creek, Riverside South, Orléans, Manotick, Westboro and the Glebe.") + header("market") + MARKET,
-    "calculators.html": head("Home Buying Calculators | Ottawa Real Estate", "Ontario land transfer tax, mortgage payment (with CMHC insurance) and affordability calculators for Ottawa home buyers.") + header("calculators") + CALCULATORS,
-    "moving-to-ottawa.html": head("Moving to Ottawa: Relocation, Newcomers & Military Postings", "Relocating to Ottawa, new to Canada, or posted to Ottawa with the Canadian Armed Forces? Get a neighbourhood shortlist, video tours and help buying or renting from an Ottawa real estate agent.", faq_ld(MOVING_FAQ)) + header("moving") + MOVING,
-    "cottages.html": head("Buying a Cottage Near Ottawa | Rideau Lakes, Calabogie, Lanark", "Buy a cottage near Ottawa in the Rideau Lakes, Lanark County, Calabogie or the Ottawa Valley, with wells, septic, road access and shoreline checked before you buy.", faq_ld(COTTAGE_FAQ)) + header("cottages") + COTTAGES,
-    "home-value.html": head("What’s My Home Worth? Free Ottawa Home Valuation", "Get a free, no-obligation value for your Ottawa home based on recent sales nearby. Just send your address.") + header("home-value") + HOMEVALUE,
-    "contact.html": head("Contact | Ottawa Real Estate", "Talk to us about selling, buying or leasing a home in Ottawa. Our office is in the Glebe.") + header("contact") + CONTACT,
-    "privacy.html": head("Privacy | dahrouj.com", "How dahrouj.com collects, uses and protects the information you send us.") + header("privacy") + PRIVACY,
+SITE = "https://www.dahrouj.com/"
+def crumbs(name, label):
+    """Breadcrumbs for search results: Home > page."""
+    return "\n  <script type=\"application/ld+json\">" + json.dumps({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE},
+        {"@type": "ListItem", "position": 2, "name": label, "item": SITE + name}]}, ensure_ascii=False) + "</script>"
+
+M = ST["market"]
+_ud = lambda v: f"{'up' if v > 0 else 'down'} {abs(v):.1f}%"
+# name: (title, description, breadcrumb label, menu key, extra structured data, body). Titles under about 60 characters, descriptions under about 155.
+PAGES = {
+    "index.html": ("Ottawa Real Estate Agent | Selling, Buying & Relocating", "Full-service Ottawa real estate agent. Personal help selling, buying or leasing a home, moving to Ottawa for work or a posting, and finding a cottage nearby.", None, "home", LD, HOME),
+    "selling.html": ("Selling a Home in Ottawa: Steps, Costs & Timing", f"How selling a home in Ottawa works, what it costs and how long it takes. Typical time to sell in {ST['label']}: {M['daysOnMarket']['value']} days. Get a free home value.", "Selling a home in Ottawa", "selling", faq_ld(guides.SELL_FAQ), guides.selling_page(ST, faq_html, change)),
+    "buying.html": ("Buying a Home in Ottawa: Steps, Costs & Programs", "How buying a home in Ottawa works: down payment, land transfer tax, closing costs and first-time buyer programs, with examples at today’s Ottawa prices.", "Buying a home in Ottawa", "buying", faq_ld(guides.BUY_FAQ), guides.buying_page(ST, faq_html, SEARCH_CTA("search"))),
+    "neighbourhoods.html": ("Ottawa Neighbourhoods Compared: Homes, Transit & Map", "Compare Kanata, Stittsville, Barrhaven, Orléans, Riverside South, Findlay Creek, Manotick, Westboro and the Glebe: homes, transit and what to check.", "Ottawa neighbourhoods", "neighbourhoods", faq_ld(guides.NB_FAQ), guides.neighbourhoods_page(faq_html, CTA)),
+    "market.html": (f"Ottawa Real Estate Market, {ST['label']}: Prices & Sales", f"Ottawa home prices in {ST['label']}: average {money(M['averagePrice']['value'])}, {_ud(M['averagePrice']['yoy'])} from last year, {M['sales']['value']:,} sales and {M['monthsOfInventory']['value']:.1f} months of supply. Updated monthly.", "Ottawa real estate market", "market", "", MARKET),
+    "calculators.html": ("Ontario Land Transfer Tax & Mortgage Calculators | Ottawa", "Free calculators for Ottawa home buyers: Ontario land transfer tax with the first-time buyer refund, mortgage payments with CMHC insurance, and affordability.", "Home buying calculators", "calculators", "", CALCULATORS),
+    "moving-to-ottawa.html": ("Moving to Ottawa: Relocation, Newcomers & Military Postings", "Relocating for work, new to Canada or posted to Ottawa? Get a neighbourhood shortlist, video tours and help buying or renting before you arrive.", "Moving to Ottawa", "moving", faq_ld(MOVING_FAQ), MOVING),
+    "cottages.html": ("Buying a Cottage Near Ottawa: Rideau Lakes to Calabogie", "Buy a cottage near Ottawa in the Rideau Lakes, Lanark County, Calabogie or the Ottawa Valley, with wells, septic, road access and shoreline checked first.", "Cottages near Ottawa", "cottages", faq_ld(COTTAGE_FAQ), COTTAGES),
+    "home-value.html": ("What’s My Home Worth? Free Ottawa Home Valuation", "Find out what your Ottawa home is worth. Send your address and get a free, no-obligation value from a real person, based on recent sales nearby.", "What’s my home worth?", "home-value", "", HOMEVALUE),
+    "contact.html": ("Contact an Ottawa Real Estate Agent | dahrouj.com", "Talk to us about selling, buying or leasing a home in Ottawa. Call or text 613-869-5923, or send a message. Our office is in the Glebe.", "Contact", "contact", "", CONTACT),
+    "privacy.html": ("Privacy | dahrouj.com", "How dahrouj.com collects, uses and protects the information you send us.", "Privacy", "privacy", "", PRIVACY),
 }
+esc = lambda s: s.replace("&", "&amp;")
+pages = {n: head(esc(t), esc(d), ex + (crumbs(n, lab) if lab else "")) + header(k) + body for n, (t, d, lab, k, ex, body) in PAGES.items()}
 if SHOW_FAIRFEE:
     pages["fairfee.html"] = head("Our Fees | Proud FairFee™ Agent", "A proud FairFee™ agent in Ottawa: a lower listing fee with full service, in writing before you hire us. Your home, you call the shots.") + header("fairfee") + FAIRFEE
 else:
@@ -975,6 +913,9 @@ else:
     print("wrote fairfee.html (redirect to home while paused)")
 geo = json.loads((ROOT / "assets/img/office-map.json").read_text()) if (ROOT / "assets/img/office-map.json").exists() else {"lat": 45.4047, "lon": -75.69}
 svg_map = (ROOT / "assets/img/office-map.svg").read_text()
+old = (ROOT / "sitemap.xml").read_text() if (ROOT / "sitemap.xml").exists() else ""
+lastmod = dict(re.findall(r"<loc>https://www.dahrouj.com/([^<]*)</loc><lastmod>([^<]*)</lastmod>", old))
+changed = set()
 for name, html in pages.items():
     url = "https://www.dahrouj.com/" + ("" if name == "index.html" else name)
     img, alt = SHARE.get(name, SHARE["index.html"])
@@ -986,11 +927,19 @@ for name, html in pages.items():
     html = html.replace('  <meta property="og:type" content="website">', f'  <link rel="canonical" href="{url}">\n  <meta property="og:url" content="{url}">\n  <meta property="og:type" content="website">', 1)
     foot = re.sub(r'<nav class="callbar".*?</nav>\n', "", FOOTER, flags=re.S) if name in ("contact.html", "home-value.html") else FOOTER
     html = (html + foot).replace("OFFICE_MAP_SVG", svg_map).replace("OFFICE_LAT", f"{geo['lat']:.5f}").replace("OFFICE_LON", f"{geo['lon']:.5f}")
-    (ROOT / name).write_text(html)
-    print("wrote", name)
+    if not (ROOT / name).exists() or (ROOT / name).read_text() != html:
+        changed.add(name)
+        (ROOT / name).write_text(html)
+        print("wrote", name)
 
+# 404 page: GitHub Pages shows it at whatever address was missing, so its links start from the site root
+nf = head("Page not found | dahrouj.com", "This page has moved or doesn’t exist.").replace('<meta charset="utf-8">', '<meta charset="utf-8">\n  <meta name="robots" content="noindex">') + header("") + guides.NOT_FOUND + FOOTER
+nf = re.sub(r'\b(href|src|srcset)="(?!https?:|/|#|mailto:|tel:|sms:)(?:\./)?', r'\1="/', nf)
+(ROOT / "404.html").write_text(nf)
+
+# lastmod only moves when a page's content really changed
 import datetime
 today = datetime.date.today().isoformat()
-urls = "".join(f"  <url><loc>https://www.dahrouj.com/{'' if n == 'index.html' else n}</loc><lastmod>{today}</lastmod></url>\n" for n in pages)
+urls = "".join(f"  <url><loc>https://www.dahrouj.com/{'' if n == 'index.html' else n}</loc><lastmod>{today if n in changed else lastmod.get('' if n == 'index.html' else n, today)}</lastmod></url>\n" for n in pages)
 (ROOT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
 (ROOT / "robots.txt").write_text("User-agent: *\nAllow: /\n\nSitemap: https://www.dahrouj.com/sitemap.xml\n")
