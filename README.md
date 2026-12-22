@@ -1,12 +1,13 @@
 # dahrouj.com
 
-Real estate website (Right at Home Realty, Brokerage), hosted on GitHub Pages from `master`. There is no header bar (the menu lists What’s my home worth?, Ottawa Market, Moving to Ottawa and Contact; Cottages is linked from the home page, and Calculators from the footer, the home page Buying tile, Moving to Ottawa and the market page): each page opens with the Dahrouj house logo standing in for the “D” of “dahrouj.com” (`assets/img/dahrouj-logo.png`, drawn in the site colour) and a Menu button. The brokerage logo is in the footer.
+Real estate website (Right at Home Realty, Brokerage), hosted on GitHub Pages from `master`. There is no header bar (the menu lists What’s my home worth?, Ottawa Market, Moving to Ottawa and Contact; Cottages is linked from the home page, Selling, Buying and Ottawa neighbourhoods from the home page tiles, map and other pages, and Calculators from the footer, the buying guide, Moving to Ottawa and the market page): each page opens with the Dahrouj house logo standing in for the “D” of “dahrouj.com” (`assets/img/dahrouj-logo.png`, drawn in the site colour) and a Menu button. The brokerage logo is in the footer.
 
 ## Files
 
-- `index.html` (home), `market.html` (Ottawa Market: monthly report and neighbourhoods), `home-value.html` (free home value request: just the address), `calculators.html` (land transfer tax, mortgage payment with CMHC insurance, affordability, shown one at a time in tabs), `moving-to-ottawa.html` (relocation, newcomers to Canada, military postings), `cottages.html` (buying a cottage near Ottawa), `contact.html` (consultation form; `contact.html#search` and `#cottage` open it as a custom search request and a simplified office map drawn from OpenStreetMap data, `assets/img/office-map.svg`), `fairfee.html` (FairFee™ fees page, paused: it redirects to the home page and is left out of the menu, home page and sitemap until `SHOW_FAIRFEE` in `scripts/build_pages.py` is set back to `True`), `privacy.html` (privacy policy, linked from the footer and under each form)
+- `index.html` (home), `selling.html` and `buying.html` (guides; their market numbers come from `data/stats.json`), `neighbourhoods.html` (map, comparison table and nine areas), `market.html` (Ottawa Market: monthly report), `404.html` (shown for missing pages), `home-value.html` (free home value request: just the address), `calculators.html` (land transfer tax, mortgage payment with CMHC insurance, affordability, shown one at a time in tabs), `moving-to-ottawa.html` (relocation, newcomers to Canada, military postings), `cottages.html` (buying a cottage near Ottawa), `contact.html` (consultation form; `contact.html#search` and `#cottage` open it as a custom search request and a simplified office map drawn from OpenStreetMap data, `assets/img/office-map.svg`), `fairfee.html` (FairFee™ fees page, paused: it redirects to the home page and is left out of the menu, home page and sitemap until `SHOW_FAIRFEE` in `scripts/build_pages.py` is set back to `True`), `privacy.html` (privacy policy, linked from the footer and under each form)
 - `assets/css/site.css`, `assets/js/site.js` — shared styles and script.
 - `scripts/build_pages.py` — writes every page (shared header, footer, text and the market numbers from `data/stats.json`). Edit the text there and run `python3 scripts/build_pages.py`; the monthly stats workflow runs it too.
+- `scripts/guide_pages.py` — text for the selling, buying and neighbourhood guides, plus the Ottawa map. Program limits (FHSA, Home Buyers’ Plan, HST rebates, minimum down payment) and O-Train status (`TRAIN`, `AREAS`) are typed there, so check them when rules change or a line opens.
 - `assets/fonts/` — Schibsted Grotesk and Poppins, self-hosted (SIL Open Font License, licence files included) so no visitor data goes to Google Fonts.
 - `data/fees.json` — FairFee terms (kept while the page is paused): 1.5% listing brokerage, 2% buyer's brokerage, and buyer cash back prorated at $1,000 per $400,000 of purchase price (shown only in the calculator), and the $2,500 closing-cost estimate used in the buying estimate (`closingCostsEstimate`).
 - Calculator rules (Ontario land transfer tax brackets, CMHC premiums, the 5.25% stress-test floor, 39%/44% debt limits) live in `assets/js/site.js`; check them when governments change the rules.
@@ -14,7 +15,7 @@ Real estate website (Right at Home Realty, Brokerage), hosted on GitHub Pages fr
 
 ## Home page photo
 
-`assets/img/hero-canal*.webp`: the Rideau Canal from Laurier Avenue by Dylan Phair, from Unsplash (free under the Unsplash License; no credit required). `hero-canal.webp` and `hero-canal-1400.webp` are wide crops for computers, and `hero-canal-tall.webp` is a portrait crop for phones.
+`assets/img/hero-canal*.webp`: the Rideau Canal from Laurier Avenue by Dylan Phair, from Unsplash (free under the Unsplash License; no credit required). `hero-canal.webp` and `hero-canal-1400.webp` are wide crops for computers, and `hero-canal-tall.webp` is a portrait crop for phones. Each has a smaller `.avif` copy that most browsers load instead.
 
 ## Lake outlines
 
@@ -26,7 +27,7 @@ When a page is shared (text message, Facebook, LinkedIn, WhatsApp), the preview 
 
 ## Search engines and AI assistants
 
-Every page has its own title, description and canonical link. The home page carries `RealEstateAgent` structured data (services, areas served, topics), and the Moving to Ottawa and Cottages pages carry `FAQPage` data. `sitemap.xml` and `robots.txt` are generated with the pages, and `llms.txt` gives AI assistants a plain summary of the business. Keep the name, address and phone identical here, on Google Business Profile and on the brokerage roster.
+Every page has its own title, description and canonical link. The home page carries `RealEstateAgent` structured data (services, areas served, topics), pages with common questions carry `FAQPage` data, and every inner page has breadcrumbs. Titles and descriptions are in the `PAGES` list in `scripts/build_pages.py`; the market page’s title and description pick up the new month by themselves. `sitemap.xml` (a page’s date moves only when the page changes) and `robots.txt` are generated with the pages, and `llms.txt` gives AI assistants a plain summary of the business. Keep the name, address and phone identical here, on Google Business Profile and on the brokerage roster.
 
 ## Contact and home value forms
 
