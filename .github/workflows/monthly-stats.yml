@@ -10,9 +10,9 @@ on:
     # OREB usually publishes in the first week. Try on the 6th, 9th and 13th
     # at 10:17 Ottawa time; later runs do nothing once the month is in.
     - cron: "17 14 6,9,13 * *"
-    # Bank of Canada decisions come out on Wednesdays at 9:45 Ottawa time, and banks move prime the next day.
-    # Check twice a day, Wednesday to Friday; it does nothing when there is no news.
-    - cron: "5 15,18 * * 3-5"
+    # Bank of Canada rate and prime: check four times every weekday. A new rate takes effect the day after
+    # the announcement, which is when the Bank's data feed shows it. Does nothing when there is no news.
+    - cron: "5 13,16,19,22 * * 1-5"
   workflow_dispatch:
     inputs:
       month:
@@ -27,7 +27,7 @@ permissions:
 
 jobs:
   update:
-    if: github.event.schedule != '5 15,18 * * 3-5'
+    if: github.event.schedule != '5 13,16,19,22 * * 1-5'
     concurrency: monthly-stats
     runs-on: ubuntu-latest
     steps:
@@ -69,7 +69,7 @@ jobs:
             sitemap.xml
 
   rates:
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '5 15,18 * * 3-5'
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '5 13,16,19,22 * * 1-5'
     concurrency: rates
     runs-on: ubuntu-latest
     env:
@@ -119,7 +119,7 @@ jobs:
           commit-message: "Update the Bank of Canada rate: ${{ steps.rates.outputs.label }}"
           title: "Bank of Canada rate: ${{ steps.rates.outputs.label }}"
           body: |
-            New rates for the bubble on the calculators page. Prime moves the day after a decision, by the same amount as the overnight rate: check that the big banks did the same. A later run corrects it if they didn't.
+            New rates for the bubble on the calculators page. Prime moves by the same amount as the overnight rate: check that the big banks did the same. A later run corrects it if they didn't.
 
             Before merging, check that the mortgage rates in `data/rates.json` (`default`, `low`, `high`, `asOf`) still match what lenders are advertising. Those are typed in by hand.
           add-paths: |
