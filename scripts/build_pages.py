@@ -221,15 +221,27 @@ _day = lambda s: (lambda d: f"{d:%B} {d.day}, {d.year}")(datetime.date.fromisofo
 RATE_HINT = f'<p class="hint">Five-year fixed rates ran from about {MR["low"]:.1f}% to {MR["high"]:.1f}% in {datetime.date.fromisoformat(MR["asOf"]):%B %Y}. If a lender has quoted you, use that.</p>'
 
 def boc_bubble():
-    diff = round(BOC["rate"] - BOC["previous"], 2)
-    move = "Held" if not diff else f"{'Up' if diff > 0 else 'Down'} {abs(diff):.2f}"
-    nxt = next((d for d in RATES["decisionDates"] if d > BOC["decided"]), None)
-    # data-until: site.js hides the line once that date has passed
-    after = f' <span data-until="{nxt}">Next decision: {_day(nxt)}.</span>' if nxt else ""
-    return f'''<div class="boc">
-        <a class="boc-pill" href="{BOC["source"]}" target="_blank" rel="noopener"><span class="boc-dot" aria-hidden="true"></span>Bank of Canada overnight rate <strong>{BOC["rate"]:.2f}%</strong></a>
-        <p class="hint">{move} on {_day(BOC["decided"])}.{after} Variable mortgage rates follow it. Fixed rates follow the bond market.</p>
-      </div>'''
+    """One bubble: overnight rate and prime, with the last five changes inside. site.js opens it on wide screens."""
+    pr = RATES["prime"]
+    short = lambda s: (lambda d: f"{d:%b} {d.day}, {d.year}")(datetime.date.fromisoformat(s))
+    rows = "".join(f'<li><span>{short(d)}</span><span class="boc-move">{"+" if c > 0 else "−"}{abs(c):.2f}</span><strong>{v:.2f}%</strong></li>' for d, v, c in BOC["changes"][:5])
+    # site.js moves this on to the following date once an announcement day has passed
+    dates = [d for d in RATES["decisionDates"] if d > BOC["decided"]]
+    nxt = f'<span class="boc-next" data-next="{",".join(dates)}">Next announcement: <strong>{_day(dates[0])}</strong></span>' if dates else ""
+    banks = ", ".join(pr["banks"][:-1]) + " and " + pr["banks"][-1]
+    return f'''<details class="boc">
+        <summary>
+          <span class="boc-fig"><span>Bank of Canada overnight</span><strong>{BOC["rate"]:.2f}%</strong></span>
+          <span class="boc-fig"><span>Big five banks’ prime</span><strong>{pr["rate"]:.2f}%</strong></span>
+          <svg class="boc-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>
+          {nxt}
+        </summary>
+        <div class="boc-more">
+          <p class="boc-h"><a href="{BOC["source"]}" target="_blank" rel="noopener">Last five overnight rate changes</a></p>
+          <ul>{rows}</ul>
+          <p>Prime is {pr["rate"]:.2f}% at {banks}. Variable mortgages follow it, except at TD, which uses its own {pr["tdMortgagePrime"]:.2f}%.</p>
+        </div>
+      </details>'''
 
 CALCULATORS = f"""
 <main id="main" class="wrap">

@@ -312,9 +312,15 @@ function initCalculators() {
     form.addEventListener("submit", (e) => e.preventDefault());
     run();
   });
-  // "Next decision" lines disappear once their date has passed
+  // Room for the rate details beside the form on wide screens; phones tap to open them
+  if (matchMedia("(min-width: 861px)").matches) document.querySelectorAll("details.boc").forEach((d) => { d.open = true; });
+  // Show the first Bank of Canada announcement that hasn't passed yet
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Toronto" });
-  document.querySelectorAll("[data-until]").forEach((el) => { if (today >= el.dataset.until) el.hidden = true; });
+  document.querySelectorAll("[data-next]").forEach((el) => {
+    const next = el.dataset.next.split(",").find((d) => d >= today);
+    if (!next) { el.hidden = true; return; }
+    el.querySelector("strong").textContent = new Date(`${next}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+  });
 }
 
 

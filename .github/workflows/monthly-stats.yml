@@ -94,7 +94,7 @@ jobs:
           commit-message: "Update the Bank of Canada rate: ${{ steps.rates.outputs.label }}"
           title: "Bank of Canada rate: ${{ steps.rates.outputs.label }}"
           body: |
-            The Bank of Canada has made its latest decision, and the calculators page now shows it.
+            New rates for the bubble on the calculators page. After a decision, prime is moved by the same amount as the overnight rate: check that the big banks did the same. A later run corrects it if they didn't.
 
             Before merging, check that the mortgage rates in `data/rates.json` (`default`, `low`, `high`, `asOf`) still match what lenders are advertising. Those are typed in by hand.
           add-paths: |
