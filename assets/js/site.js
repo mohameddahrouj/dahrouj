@@ -188,6 +188,27 @@ function principalFor(pmt, annualPct, years, perYear) {
   return i === 0 ? pmt * n : (pmt * (1 - Math.pow(1 + i, -n))) / i;
 }
 
+// Warning box under the down payment. Text only; fix = { label, run } adds a button.
+function warn(slot, title, text, fix) {
+  const key = title ? `${title}|${text}` : "";
+  if (slot.dataset.key === key) return;
+  slot.dataset.key = key;
+  slot.replaceChildren();
+  if (!title) return;
+  const box = document.createElement("div"), copy = document.createElement("p"), strong = document.createElement("strong");
+  box.className = "warn";
+  strong.textContent = title;
+  copy.append(strong, ` ${text}`);
+  box.append(copy);
+  if (fix) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "warn-fix"; b.textContent = fix.label;
+    b.addEventListener("click", fix.run);
+    box.append(b);
+  }
+  slot.append(box);
+}
+
 const calcs = {
   ltt() {
     const price = val("#ltt-price");
@@ -203,9 +224,19 @@ const calcs = {
     const msg = $("#pay-msg");
     const base = Math.max(price - down, 0);
     let prem = 0, note = "Uses semi-annual compounding, as Canadian fixed-rate mortgages do.";
-    if (down < minDown(price)) {
-      note = `The minimum down payment on this price is ${money(minDown(price))}.`;
-    } else if (down < price * 0.2) {
+    const min = Math.ceil(minDown(price)), low = price > 0 && down < min;
+    $("#pay-down").setAttribute("aria-invalid", String(low));
+    if (low) {
+      warn($("#pay-warn"), "Down payment too low.",
+        `The minimum allowed in Canada on a ${money(price)} home is ${money(min)} (${+(min / price * 100).toFixed(1)}%). You’re ${money(min - down)} short.`,
+        { label: `Use ${money(min)}`, run: () => { $("#pay-down").value = min; calcs.payment(); $("#pay-down").focus(); } });
+      // No lender could offer this mortgage, so don't show a payment for it
+      for (const id of ["#pay-loan", "#pay-prem", "#pay-amount"]) $(id).textContent = "–";
+      msg.textContent = "Raise the down payment or lower the price to see your payment.";
+      return;
+    }
+    warn($("#pay-warn"));
+    if (down < price * 0.2) {
       const r = cmhcRate(price, down, years === 30);
       prem = r ? base * r : 0;
       if (years > 25 && r) note = "30-year insured mortgages are for first-time buyers and new builds.";
@@ -244,6 +275,11 @@ const calcs = {
     $("#aff-qrate").textContent = `${q.toFixed(2)}%`;
     $("#aff-loan").textContent = money(Math.floor(maxLoan / 1000) * 1000);
     $("#aff-price").textContent = price > 0 ? money(price) : "Add your income and savings";
+    $("#aff-min").textContent = price > 0 ? money(Math.ceil(minDown(price))) : "–";
+    // True when income would allow more, but the savings only just meet the legal minimum
+    const limited = price > 0 && down < minDown(price + 1000);
+    warn($("#aff-warn"), limited ? "Your down payment is the limit." : "",
+      `${money(down)} is just enough for the minimum down payment at this price. A higher price needs more saved, even if your income allows it.`);
   },
   cmhc() {
     const price = val("#cmhc-price"), down = val("#cmhc-down"), thirty = $("#cmhc-30").checked;
@@ -276,6 +312,9 @@ function initCalculators() {
     form.addEventListener("submit", (e) => e.preventDefault());
     run();
   });
+  // "Next decision" lines disappear once their date has passed
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Toronto" });
+  document.querySelectorAll("[data-until]").forEach((el) => { if (today >= el.dataset.until) el.hidden = true; });
 }
 
 

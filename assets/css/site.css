@@ -686,3 +686,21 @@ h1, h2 { overflow-wrap: break-word; }
 @media (max-width: 360px) { .nb-compare tbody th, .nb-compare td:nth-child(3) { white-space: normal; } .nb-compare th:nth-child(2), .nb-compare td:nth-child(2) { display: none; } }
 .not-found { border-top: 0; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); }
 .next { align-content: start; }
+
+/* Calculators: down payment warning and Bank of Canada rate */
+:root { --warn: #A8322B; --warn-soft: #FBECEA; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --warn: #F2A19A; --warn-soft: #36201F; } }
+:root[data-theme="dark"] { --warn: #F2A19A; --warn-soft: #36201F; }
+.warn-slot:empty { display: none; }
+.warn { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem 1rem; padding: 0.85rem 1rem; border: 1px solid var(--warn); border-radius: 8px; background: var(--warn-soft); font-size: var(--step--1); line-height: 1.5; }
+.warn p { flex: 1 1 14rem; margin: 0; }
+.warn strong { color: var(--warn); }
+.warn-fix { min-height: 44px; padding: 0.4rem 1.1rem; border: 1.5px solid var(--warn); border-radius: 999px; background: transparent; color: var(--warn); font: 600 var(--step--1)/1.2 var(--font); cursor: pointer; }
+.affixed:has([aria-invalid="true"]) { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn); }
+#aff-warn .warn { border-color: var(--line); background: var(--paper-2); } #aff-warn .warn strong { color: var(--ink); }
+.boc { display: grid; gap: 0.6rem; justify-items: start; margin-top: 0.5rem; }
+.calc-intro .boc .hint { max-width: 26rem; }
+.boc-pill { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px; padding: 0.4rem 1.1rem; border-radius: 999px; background: var(--brand-soft); color: var(--ink); font-size: var(--step--1); font-weight: 600; text-decoration: none; }
+.boc-pill:hover { text-decoration: underline; }
+.boc-pill strong { color: var(--brand); font-size: 1.05rem; }
+.boc-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--brand); }

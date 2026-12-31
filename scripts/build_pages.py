@@ -213,6 +213,24 @@ def num_field(id_, label, value, step="1000", prefix="$", suffix="", extra=""):
     suf = f'<span class="affix">{suffix}</span>' if suffix else ""
     return f"""<div class="field"><label for="{id_}">{label}</label><div class="affixed">{pre}<input id="{id_}" type="number" inputmode="decimal" min="0" step="{step}" value="{value}"{extra}>{suf}</div></div>"""
 
+# Interest rates: data/rates.json. The Bank of Canada part is updated by .github/workflows/monthly-stats.yml
+import datetime
+RATES = json.loads((ROOT / "data/rates.json").read_text())
+MR, BOC = RATES["mortgage"], RATES["bankOfCanada"]
+_day = lambda s: (lambda d: f"{d:%B} {d.day}, {d.year}")(datetime.date.fromisoformat(s))
+RATE_HINT = f'<p class="hint">Five-year fixed rates ran from about {MR["low"]:.1f}% to {MR["high"]:.1f}% in {datetime.date.fromisoformat(MR["asOf"]):%B %Y}. If a lender has quoted you, use that.</p>'
+
+def boc_bubble():
+    diff = round(BOC["rate"] - BOC["previous"], 2)
+    move = "Held" if not diff else f"{'Up' if diff > 0 else 'Down'} {abs(diff):.2f}"
+    nxt = next((d for d in RATES["decisionDates"] if d > BOC["decided"]), None)
+    # data-until: site.js hides the line once that date has passed
+    after = f' <span data-until="{nxt}">Next decision: {_day(nxt)}.</span>' if nxt else ""
+    return f'''<div class="boc">
+        <a class="boc-pill" href="{BOC["source"]}" target="_blank" rel="noopener"><span class="boc-dot" aria-hidden="true"></span>Bank of Canada overnight rate <strong>{BOC["rate"]:.2f}%</strong></a>
+        <p class="hint">{move} on {_day(BOC["decided"])}.{after} Variable mortgage rates follow it. Fixed rates follow the bond market.</p>
+      </div>'''
+
 CALCULATORS = f"""
 <main id="main" class="wrap">
   <section class="page-head">
@@ -246,24 +264,27 @@ CALCULATORS = f"""
     <div class="calc-intro">
       <h2 id="pay-h">Mortgage payment</h2>
       <p>Your regular payment, including CMHC insurance when you put down less than 20%.</p>
+      {boc_bubble()}
     </div>
     <form class="calc-form" data-calc="payment" novalidate>
       <div class="field-row">
         {num_field("pay-price", "Purchase price", 650000)}
-        {num_field("pay-down", "Down payment", 65000)}
+        {num_field("pay-down", "Down payment", 65000, extra=' aria-describedby="pay-warn"')}
       </div>
+      <div id="pay-warn" class="warn-slot" role="status"></div>
       <div class="field-row">
-        {num_field("pay-rate", "Interest rate", 4.29, step="0.01", prefix="", suffix="%")}
+        {num_field("pay-rate", "Interest rate", MR["default"], step="0.01", prefix="", suffix="%")}
         <div class="field"><label for="pay-amort">Amortization</label><select id="pay-amort"><option value="25" selected>25 years</option><option value="30">30 years</option><option value="20">20 years</option><option value="15">15 years</option></select></div>
         <div class="field"><label for="pay-freq">Payments</label><select id="pay-freq"><option value="monthly" selected>Monthly</option><option value="biweekly">Every two weeks</option><option value="accel">Accelerated every two weeks</option><option value="weekly">Weekly</option></select></div>
       </div>
+      {RATE_HINT}
       <dl class="results">
         <div><dt>Mortgage amount</dt><dd id="pay-loan"></dd></div>
         <div><dt>CMHC insurance added</dt><dd id="pay-prem"></dd></div>
         <div class="total"><dt id="pay-label">Monthly payment</dt><dd id="pay-amount"></dd></div>
       </dl>
       <p class="fine" id="pay-msg">Uses semi-annual compounding, as Canadian fixed-rate mortgages do.</p>
-      <p class="fine">With less than 20% down, CMHC insurance (2.80% to 4.00% of the mortgage) is added for you.</p>
+      <p class="fine">With less than 20% down, CMHC insurance (2.80% to 4.00% of the mortgage) is added for you. The minimum down payment is 5% of the first $500,000 and 10% of the rest, or 20% from $1.5 million. Rental properties usually need 20%.</p>
     </form>
   </section>
 
@@ -271,6 +292,7 @@ CALCULATORS = f"""
     <div class="calc-intro">
       <h2 id="aff-h">Affordability</h2>
       <p>The highest price you’re likely to qualify for, using the federal stress test and standard debt limits.</p>
+      {boc_bubble()}
     </div>
     <form class="calc-form" data-calc="afford" novalidate>
       <div class="field-row">
@@ -279,8 +301,9 @@ CALCULATORS = f"""
       </div>
       <div class="field-row">
         {num_field("aff-debts", "Other debt payments (monthly)", 400, step="50")}
-        {num_field("aff-rate", "Interest rate", 4.29, step="0.01", prefix="", suffix="%")}
+        {num_field("aff-rate", "Interest rate", MR["default"], step="0.01", prefix="", suffix="%")}
       </div>
+      {RATE_HINT}
       <details class="more-opts">
         <summary>More options <span class="opt">(property tax, heating, condo fees)</span></summary>
         <div class="field-row">
@@ -292,8 +315,10 @@ CALCULATORS = f"""
       <dl class="results">
         <div><dt>Qualifying rate</dt><dd id="aff-qrate"></dd></div>
         <div><dt>Largest mortgage</dt><dd id="aff-loan"></dd></div>
+        <div><dt>Minimum down payment at this price</dt><dd id="aff-min"></dd></div>
         <div class="total"><dt>Price you could afford</dt><dd id="aff-price"></dd></div>
       </dl>
+      <div id="aff-warn" class="warn-slot" role="status"></div>
       <p class="fine" id="aff-msg">Lenders qualify you at the higher of your rate plus 2% or 5.25%, with housing costs under 39% of income and all debts under 44%. Assumes a 25-year amortization, $450 a month in property tax and $150 in heating unless you change them. Lenders count heating only, so budget extra for hydro and water.</p>
     </form>
   </section>
@@ -938,7 +963,6 @@ nf = re.sub(r'\b(href|src|srcset)="(?!https?:|/|#|mailto:|tel:|sms:)(?:\./)?', r
 (ROOT / "404.html").write_text(nf)
 
 # lastmod only moves when a page's content really changed
-import datetime
 today = datetime.date.today().isoformat()
 urls = "".join(f"  <url><loc>https://www.dahrouj.com/{'' if n == 'index.html' else n}</loc><lastmod>{today if n in changed else lastmod.get('' if n == 'index.html' else n, today)}</lastmod></url>\n" for n in pages)
 (ROOT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')

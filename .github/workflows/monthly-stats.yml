@@ -10,6 +10,8 @@ on:
     # OREB usually publishes in the first week. Try on the 6th, 9th and 13th
     # at 10:17 Ottawa time; later runs do nothing once the month is in.
     - cron: "17 14 6,9,13 * *"
+    # Fridays: check for a Bank of Canada rate decision (announced on Wednesdays)
+    - cron: "41 15 * * 5"
   workflow_dispatch:
     inputs:
       month:
@@ -20,10 +22,11 @@ permissions:
   contents: write
   pull-requests: write
 
-concurrency: monthly-stats
 
 jobs:
   update:
+    if: github.event.schedule != '41 15 * * 5'
+    concurrency: monthly-stats
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -60,5 +63,41 @@ jobs:
             Check `data/stats.json` against the PDF linked in `sourceUrl`, then merge to publish. The pages were rebuilt so the new numbers are written into the Ottawa Market and home pages.
           add-paths: |
             data/stats.json
+            *.html
+            sitemap.xml
+
+  rates:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '41 15 * * 5'
+    concurrency: rates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check the Bank of Canada rate
+        id: rates
+        run: python scripts/update_rates.py
+
+      - name: Rebuild the pages with the new rate
+        if: steps.rates.outputs.label != ''
+        run: python scripts/build_pages.py
+
+      - name: Open a pull request
+        if: steps.rates.outputs.label != ''
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: rates/auto-update
+          delete-branch: true
+          commit-message: "Update the Bank of Canada rate: ${{ steps.rates.outputs.label }}"
+          title: "Bank of Canada rate: ${{ steps.rates.outputs.label }}"
+          body: |
+            The Bank of Canada has made its latest decision, and the calculators page now shows it.
+
+            Before merging, check that the mortgage rates in `data/rates.json` (`default`, `low`, `high`, `asOf`) still match what lenders are advertising. Those are typed in by hand.
+          add-paths: |
+            data/rates.json
             *.html
             sitemap.xml
