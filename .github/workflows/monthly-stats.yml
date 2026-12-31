@@ -10,8 +10,9 @@ on:
     # OREB usually publishes in the first week. Try on the 6th, 9th and 13th
     # at 10:17 Ottawa time; later runs do nothing once the month is in.
     - cron: "17 14 6,9,13 * *"
-    # Fridays: check for a Bank of Canada rate decision (announced on Wednesdays)
-    - cron: "41 15 * * 5"
+    # Bank of Canada decisions come out on Wednesdays at 9:45 Ottawa time, and banks move prime the next day.
+    # Check twice a day, Wednesday to Friday; it does nothing when there is no news.
+    - cron: "5 15,18 * * 3-5"
   workflow_dispatch:
     inputs:
       month:
@@ -21,11 +22,12 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  pages: write
 
 
 jobs:
   update:
-    if: github.event.schedule != '41 15 * * 5'
+    if: github.event.schedule != '5 15,18 * * 3-5'
     concurrency: monthly-stats
     runs-on: ubuntu-latest
     steps:
@@ -67,9 +69,12 @@ jobs:
             sitemap.xml
 
   rates:
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '41 15 * * 5'
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '5 15,18 * * 3-5'
     concurrency: rates
     runs-on: ubuntu-latest
+    env:
+      # "true": new Bank of Canada and prime rates go live by themselves. "false": they wait in a pull request.
+      PUBLISH_RATES: "false"
     steps:
       - uses: actions/checkout@v4
 
@@ -81,12 +86,32 @@ jobs:
         id: rates
         run: python scripts/update_rates.py
 
+      - name: Started by hand, so check that a site rebuild can be requested
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+
       - name: Rebuild the pages with the new rate
         if: steps.rates.outputs.label != ''
         run: python scripts/build_pages.py
 
+      - name: Publish the new rate
+        if: steps.rates.outputs.label != '' && env.PUBLISH_RATES == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LABEL: ${{ steps.rates.outputs.label }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/rates.json *.html sitemap.xml
+          git commit -m "Update rates: $LABEL"
+          git push
+          # A push made by a workflow doesn't rebuild GitHub Pages, so ask for it
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+
       - name: Open a pull request
-        if: steps.rates.outputs.label != ''
+        if: steps.rates.outputs.label != '' && env.PUBLISH_RATES != 'true'
         uses: peter-evans/create-pull-request@v7
         with:
           branch: rates/auto-update
@@ -94,7 +119,7 @@ jobs:
           commit-message: "Update the Bank of Canada rate: ${{ steps.rates.outputs.label }}"
           title: "Bank of Canada rate: ${{ steps.rates.outputs.label }}"
           body: |
-            New rates for the bubble on the calculators page. After a decision, prime is moved by the same amount as the overnight rate: check that the big banks did the same. A later run corrects it if they didn't.
+            New rates for the bubble on the calculators page. Prime moves the day after a decision, by the same amount as the overnight rate: check that the big banks did the same. A later run corrects it if they didn't.
 
             Before merging, check that the mortgage rates in `data/rates.json` (`default`, `low`, `high`, `asOf`) still match what lenders are advertising. Those are typed in by hand.
           add-paths: |

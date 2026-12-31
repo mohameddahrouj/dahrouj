@@ -21,7 +21,8 @@
   "prime": {
     "rate": 4.95,
     "banks": ["RBC", "TD", "Scotiabank", "BMO", "CIBC"],
-    "tdMortgagePrime": 5.1
+    "tdMortgagePrime": 5.1,
+    "setAgainst": 2.75
   },
   "decisionDates": ["2027-01-27", "2027-03-03", "2027-04-28", "2027-06-02", "2027-07-21", "2027-09-08", "2027-10-27", "2027-12-08"]
 }

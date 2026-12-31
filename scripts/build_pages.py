@@ -223,8 +223,18 @@ RATE_HINT = f'<p class="hint">Five-year fixed rates ran from about {MR["low"]:.1
 def boc_bubble():
     """One bubble: overnight rate and prime, with the last five changes inside. site.js opens it on wide screens."""
     pr = RATES["prime"]
-    short = lambda s: (lambda d: f"{d:%b} {d.day}, {d.year}")(datetime.date.fromisoformat(s))
-    rows = "".join(f'<li><span>{short(d)}</span><span class="boc-move">{"+" if c > 0 else "−"}{abs(c):.2f}</span><strong>{v:.2f}%</strong></li>' for d, v, c in BOC["changes"][:5])
+    # Small line graph of the last five changes, oldest first. Every point carries its rate and date, so it needs no axis or tooltip.
+    pts = list(reversed(BOC["changes"][:5]))
+    lo, hi = min(p[1] for p in pts), max(p[1] for p in pts)
+    y = lambda v: round(70 - (v - lo) / ((hi - lo) or 1) * 42, 1)
+    x = lambda i: round((i + .5) * 100 / len(pts), 1)
+    line = " ".join(f"{x(i)},{y(p[1])}" for i, p in enumerate(pts))
+    def point(i, p):
+        near = [q[1] for q in pts[max(i - 1, 0):i] + pts[i + 1:i + 2]]
+        low = " boc-low" if all(p[1] < v for v in near) else ""  # label goes under a low point, clear of the line
+        d = datetime.date.fromisoformat(p[0])
+        return f'<li><span class="boc-pt{low}" style="--y:{y(p[1])}%"><strong>{p[1]:.2f}%</strong></span><span>{d:%b} {d.day}<br>{d.year}</span></li>'
+    graph = f'''<div class="boc-graph"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="{line}"/></svg><ol style="--n:{len(pts)}">{"".join(point(i, p) for i, p in enumerate(pts))}</ol></div>'''
     # site.js moves this on to the following date once an announcement day has passed
     dates = [d for d in RATES["decisionDates"] if d > BOC["decided"]]
     nxt = f'<span class="boc-next" data-next="{",".join(dates)}">Next announcement: <strong>{_day(dates[0])}</strong></span>' if dates else ""
@@ -238,7 +248,7 @@ def boc_bubble():
         </summary>
         <div class="boc-more">
           <p class="boc-h"><a href="{BOC["source"]}" target="_blank" rel="noopener">Last five overnight rate changes</a></p>
-          <ul>{rows}</ul>
+          {graph}
           <p>Prime is {pr["rate"]:.2f}% at {banks}. Variable mortgages follow it, except at TD, which uses its own {pr["tdMortgagePrime"]:.2f}%.</p>
         </div>
       </details>'''
