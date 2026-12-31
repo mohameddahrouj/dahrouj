@@ -698,9 +698,20 @@ h1, h2 { overflow-wrap: break-word; }
 .warn-fix { min-height: 44px; padding: 0.4rem 1.1rem; border: 1.5px solid var(--warn); border-radius: 999px; background: transparent; color: var(--warn); font: 600 var(--step--1)/1.2 var(--font); cursor: pointer; }
 .affixed:has([aria-invalid="true"]) { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn); }
 #aff-warn .warn { border-color: var(--line); background: var(--paper-2); } #aff-warn .warn strong { color: var(--ink); }
-.boc { display: grid; gap: 0.6rem; justify-items: start; margin-top: 0.5rem; }
-.calc-intro .boc .hint { max-width: 26rem; }
-.boc-pill { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px; padding: 0.4rem 1.1rem; border-radius: 999px; background: var(--brand-soft); color: var(--ink); font-size: var(--step--1); font-weight: 600; text-decoration: none; }
-.boc-pill:hover { text-decoration: underline; }
-.boc-pill strong { color: var(--brand); font-size: 1.05rem; }
-.boc-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--brand); }
+.boc { margin-top: 0.5rem; border-radius: 18px; background: var(--brand-soft); font-size: var(--step--1); max-width: 27rem; }
+.boc summary { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto; gap: 0.6rem 1rem; align-items: end; padding: 0.9rem 1.1rem; cursor: pointer; list-style: none; border-radius: 18px; }
+.boc summary::-webkit-details-marker { display: none; }
+.boc-fig { display: grid; gap: 0.1rem; line-height: 1.3; }
+.boc-fig strong { color: var(--brand); font-size: var(--step-2); letter-spacing: -0.02em; line-height: 1.15; }
+.boc-chev { width: 20px; height: 20px; align-self: center; fill: none; stroke: var(--brand); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s; }
+.boc-next { grid-column: 1 / -1; line-height: 1.4; }
+.boc-next[hidden] { display: none; }
+.boc-h a { color: inherit; }
+.boc[open] .boc-chev { transform: rotate(180deg); }
+.boc-more { display: grid; gap: 0.6rem; padding: 0 1.1rem 1rem; }
+.calc-intro .boc-more p { color: var(--ink); line-height: 1.5; }
+.calc-intro .boc-more .boc-h { font-weight: 700; padding-top: 0.75rem; border-top: 1px solid color-mix(in srgb, var(--brand) 18%, transparent); }
+.boc-more ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; }
+.boc-more li { display: grid; grid-template-columns: minmax(0, 1fr) 3.5rem 3.5rem; gap: 0.5rem; }
+.boc-more li strong, .boc-move { text-align: right; }
+@media (max-width: 340px) { .boc summary { grid-template-columns: minmax(0, 1fr) auto; } .boc-fig:nth-child(2) { grid-row: 2; } .boc-chev { grid-column: 2; grid-row: 1; } }

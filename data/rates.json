@@ -8,9 +8,20 @@
   },
   "bankOfCanada": {
     "rate": 2.75,
-    "previous": 2.5,
     "decided": "2026-12-09",
-    "source": "https://www.bankofcanada.ca/rates/interest-rates/key-interest-rate/"
+    "source": "https://www.bankofcanada.ca/rates/interest-rates/key-interest-rate/",
+    "changes": [
+      ["2026-12-09", 2.75, 0.25],
+      ["2026-10-28", 2.5, 0.25],
+      ["2025-10-29", 2.25, -0.25],
+      ["2025-09-17", 2.5, -0.25],
+      ["2025-03-12", 2.75, -0.25]
+    ]
+  },
+  "prime": {
+    "rate": 4.95,
+    "banks": ["RBC", "TD", "Scotiabank", "BMO", "CIBC"],
+    "tdMortgagePrime": 5.1
   },
   "decisionDates": ["2027-01-27", "2027-03-03", "2027-04-28", "2027-06-02", "2027-07-21", "2027-09-08", "2027-10-27", "2027-12-08"]
 }
