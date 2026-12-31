@@ -1,0 +1,16 @@
+{
+  "mortgage": {
+    "default": 4.79,
+    "low": 4.4,
+    "high": 5.2,
+    "asOf": "2026-12-29",
+    "note": "Typed in by hand. Low = best advertised 5-year fixed with mortgage insurance; high = big-bank average; default = the middle."
+  },
+  "bankOfCanada": {
+    "rate": 2.75,
+    "previous": 2.5,
+    "decided": "2026-12-09",
+    "source": "https://www.bankofcanada.ca/rates/interest-rates/key-interest-rate/"
+  },
+  "decisionDates": ["2027-01-27", "2027-03-03", "2027-04-28", "2027-06-02", "2027-07-21", "2027-09-08", "2027-10-27", "2027-12-08"]
+}

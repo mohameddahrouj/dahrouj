@@ -79,24 +79,30 @@
     <div class="calc-intro">
       <h2 id="pay-h">Mortgage payment</h2>
       <p>Your regular payment, including CMHC insurance when you put down less than 20%.</p>
+      <div class="boc">
+        <a class="boc-pill" href="https://www.bankofcanada.ca/rates/interest-rates/key-interest-rate/" target="_blank" rel="noopener"><span class="boc-dot" aria-hidden="true"></span>Bank of Canada overnight rate <strong>2.75%</strong></a>
+        <p class="hint">Up 0.25 on December 9, 2026. <span data-until="2027-01-27">Next decision: January 27, 2027.</span> Variable mortgage rates follow it. Fixed rates follow the bond market.</p>
+      </div>
     </div>
     <form class="calc-form" data-calc="payment" novalidate>
       <div class="field-row">
         <div class="field"><label for="pay-price">Purchase price</label><div class="affixed"><span class="affix">$</span><input id="pay-price" type="number" inputmode="decimal" min="0" step="1000" value="650000"></div></div>
-        <div class="field"><label for="pay-down">Down payment</label><div class="affixed"><span class="affix">$</span><input id="pay-down" type="number" inputmode="decimal" min="0" step="1000" value="65000"></div></div>
+        <div class="field"><label for="pay-down">Down payment</label><div class="affixed"><span class="affix">$</span><input id="pay-down" type="number" inputmode="decimal" min="0" step="1000" value="65000" aria-describedby="pay-warn"></div></div>
       </div>
+      <div id="pay-warn" class="warn-slot" role="status"></div>
       <div class="field-row">
-        <div class="field"><label for="pay-rate">Interest rate</label><div class="affixed"><input id="pay-rate" type="number" inputmode="decimal" min="0" step="0.01" value="4.29"><span class="affix">%</span></div></div>
+        <div class="field"><label for="pay-rate">Interest rate</label><div class="affixed"><input id="pay-rate" type="number" inputmode="decimal" min="0" step="0.01" value="4.79"><span class="affix">%</span></div></div>
         <div class="field"><label for="pay-amort">Amortization</label><select id="pay-amort"><option value="25" selected>25 years</option><option value="30">30 years</option><option value="20">20 years</option><option value="15">15 years</option></select></div>
         <div class="field"><label for="pay-freq">Payments</label><select id="pay-freq"><option value="monthly" selected>Monthly</option><option value="biweekly">Every two weeks</option><option value="accel">Accelerated every two weeks</option><option value="weekly">Weekly</option></select></div>
       </div>
+      <p class="hint">Five-year fixed rates ran from about 4.4% to 5.2% in December 2026. If a lender has quoted you, use that.</p>
       <dl class="results">
         <div><dt>Mortgage amount</dt><dd id="pay-loan"></dd></div>
         <div><dt>CMHC insurance added</dt><dd id="pay-prem"></dd></div>
         <div class="total"><dt id="pay-label">Monthly payment</dt><dd id="pay-amount"></dd></div>
       </dl>
       <p class="fine" id="pay-msg">Uses semi-annual compounding, as Canadian fixed-rate mortgages do.</p>
-      <p class="fine">With less than 20% down, CMHC insurance (2.80% to 4.00% of the mortgage) is added for you.</p>
+      <p class="fine">With less than 20% down, CMHC insurance (2.80% to 4.00% of the mortgage) is added for you. The minimum down payment is 5% of the first $500,000 and 10% of the rest, or 20% from $1.5 million. Rental properties usually need 20%.</p>
     </form>
   </section>
 
@@ -104,6 +110,10 @@
     <div class="calc-intro">
       <h2 id="aff-h">Affordability</h2>
       <p>The highest price you’re likely to qualify for, using the federal stress test and standard debt limits.</p>
+      <div class="boc">
+        <a class="boc-pill" href="https://www.bankofcanada.ca/rates/interest-rates/key-interest-rate/" target="_blank" rel="noopener"><span class="boc-dot" aria-hidden="true"></span>Bank of Canada overnight rate <strong>2.75%</strong></a>
+        <p class="hint">Up 0.25 on December 9, 2026. <span data-until="2027-01-27">Next decision: January 27, 2027.</span> Variable mortgage rates follow it. Fixed rates follow the bond market.</p>
+      </div>
     </div>
     <form class="calc-form" data-calc="afford" novalidate>
       <div class="field-row">
@@ -112,8 +122,9 @@
       </div>
       <div class="field-row">
         <div class="field"><label for="aff-debts">Other debt payments (monthly)</label><div class="affixed"><span class="affix">$</span><input id="aff-debts" type="number" inputmode="decimal" min="0" step="50" value="400"></div></div>
-        <div class="field"><label for="aff-rate">Interest rate</label><div class="affixed"><input id="aff-rate" type="number" inputmode="decimal" min="0" step="0.01" value="4.29"><span class="affix">%</span></div></div>
+        <div class="field"><label for="aff-rate">Interest rate</label><div class="affixed"><input id="aff-rate" type="number" inputmode="decimal" min="0" step="0.01" value="4.79"><span class="affix">%</span></div></div>
       </div>
+      <p class="hint">Five-year fixed rates ran from about 4.4% to 5.2% in December 2026. If a lender has quoted you, use that.</p>
       <details class="more-opts">
         <summary>More options <span class="opt">(property tax, heating, condo fees)</span></summary>
         <div class="field-row">
@@ -125,8 +136,10 @@
       <dl class="results">
         <div><dt>Qualifying rate</dt><dd id="aff-qrate"></dd></div>
         <div><dt>Largest mortgage</dt><dd id="aff-loan"></dd></div>
+        <div><dt>Minimum down payment at this price</dt><dd id="aff-min"></dd></div>
         <div class="total"><dt>Price you could afford</dt><dd id="aff-price"></dd></div>
       </dl>
+      <div id="aff-warn" class="warn-slot" role="status"></div>
       <p class="fine" id="aff-msg">Lenders qualify you at the higher of your rate plus 2% or 5.25%, with housing costs under 39% of income and all debts under 44%. Assumes a 25-year amortization, $450 a month in property tax and $150 in heating unless you change them. Lenders count heating only, so budget extra for hydro and water.</p>
     </form>
   </section>
