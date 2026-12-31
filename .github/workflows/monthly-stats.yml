@@ -60,7 +60,7 @@ jobs:
           body: |
             New numbers from the Ottawa Real Estate Board's monthly market update, pulled automatically.
 
-            Check `data/stats.json` against the PDF linked in `sourceUrl`, then merge to publish. The pages were rebuilt so the new numbers are written into the Ottawa Market and home pages.
+            Check `data/stats.json` against the PDF linked in `sourceUrl`, then merge to publish. Also refresh the mortgage rates in `data/rates.json` (`default`, `low`, `high`, `asOf`) and rebuild; those are not pulled automatically. The pages were rebuilt so the new numbers are written into the Ottawa Market and home pages.
           add-paths: |
             data/stats.json
             *.html
