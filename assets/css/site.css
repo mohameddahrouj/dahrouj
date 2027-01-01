@@ -128,7 +128,7 @@ html.js .top.open .nav {
 }
 .top.open .nav a { padding-block: 0.9rem; border-bottom: 1px solid var(--line); font-size: var(--step-1); }
 @media (min-width: 700px) { html.js .top.open .nav { grid-template-columns: repeat(3, 1fr); } }
-@media (min-width: 1000px) { html.js .top.open .nav { grid-template-columns: repeat(5, auto); justify-content: space-between; } .top.open .nav a { border-bottom: 0; } }
+@media (min-width: 1000px) { html.js .top.open .nav { grid-template-columns: repeat(6, auto); justify-content: space-between; } .top.open .nav a { border-bottom: 0; } }
 @media (prefers-reduced-motion: reduce) { .menu-icon, .menu-icon::before, .menu-icon::after { transition: none; } }
 [id] { scroll-margin-top: 1rem; }
 
@@ -471,10 +471,10 @@ form button { justify-self: start; }
 .rahr-logo { height: 46px; width: auto; }
 .brokerage-name { display: grid; gap: 0.1rem; color: var(--ink); line-height: 1.35; text-align: left; font-weight: 500; }
 .agent-name { font-weight: 600; }
-.foot-meta { display: flex; align-items: center; gap: 1.25rem; }
-.foot-link { color: inherit; font-weight: 500; text-decoration: none; }
+.foot-meta { display: flex; flex-wrap: wrap; align-items: center; column-gap: 1.25rem; }
+.foot-link { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-weight: 500; text-decoration: none; }
 .foot-link:hover { color: var(--brand); }
-.legal-btn { border: 0; background: none; padding: 0; font: inherit; font-weight: 500; cursor: pointer; display: none; align-items: center; gap: 0.3rem; min-height: 32px; }
+.legal-btn { border: 0; background: none; padding: 0; font: inherit; font-weight: 500; cursor: pointer; display: none; align-items: center; gap: 0.3rem; }
 html.js .legal-btn { display: inline-flex; }
 .legal-btn::after { content: ""; width: 0.38rem; height: 0.38rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform 0.2s; }
 .legal-btn[aria-expanded="true"]::after { transform: rotate(-135deg) translateY(-1px); }
@@ -482,13 +482,15 @@ html.js .legal-btn { display: inline-flex; }
 .legal-text p { margin: 0; }
 html.js .legal-text:not(.open) { display: none; }
 .foot-copy { grid-column: 1 / -1; justify-self: stretch; margin: 0; padding-top: 0.9rem; border-top: 1px solid var(--line); font-size: 0.76rem; }
-.social { display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 50%; color: var(--muted); }
+.social { display: inline-flex; width: 44px; height: 44px; margin-right: -12px; align-items: center; justify-content: center; border-radius: 50%; color: var(--muted); }
 .social:hover { color: var(--brand); background: var(--brand-soft); }
 .social svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 .social svg .dot { fill: currentColor; stroke: none; }
 @media (max-width: 760px) {
   .foot-row { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 1rem; padding-block: 1.75rem 1rem; }
   .brokerage-name { font-size: 0.82rem; }
+  .foot-meta { justify-content: center; max-width: 19rem; margin-inline: auto; }
+  .social { margin-right: 0; }
 }
 
 /* Icons added Oct 2026 */
@@ -732,3 +734,18 @@ h1, h2 { overflow-wrap: break-word; }
 @media (max-width: 340px) { .boc summary { grid-template-columns: minmax(0, 1fr) auto; } .boc-fig:nth-child(2) { grid-row: 2; } .boc-chev { grid-column: 2; grid-row: 1; } }
 .field .under { min-height: 1.5em; }
 .field-row .field { align-content: start; }
+
+/* The logo drawing is the D; this keeps the letter in the text for search engines and screen readers */
+.brand-d { font-size: 0; }
+@media (max-width: 699px) { .top.open .nav a:last-child { border-bottom: 0; } }
+
+/* Form errors sit right under the field */
+.field-err { margin: 0; color: var(--warn); font-size: var(--step--1); font-weight: 600; line-height: 1.4; }
+
+/* Bigger tap areas without moving anything: an invisible edge around stand-alone links */
+.brand, .snap-links .link, .split-head > .link, .where-copy > .link, .neighbourhoods .link, .topic-link .link, .reach a { position: relative; }
+.brand::after, .snap-links .link::after, .split-head > .link::after, .where-copy > .link::after, .neighbourhoods .link::after, .topic-link .link::after, .reach a::after { content: ""; position: absolute; inset: -10px 0; }
+.nb-compare tbody th { padding-block: 0; vertical-align: middle; }
+.nb-compare tbody th a { display: flex; align-items: center; min-height: 44px; }
+.nb-compare tbody td { vertical-align: middle; }
+@media (max-width: 600px) { .om-hit { r: 45px; } }
