@@ -209,6 +209,9 @@ function warn(slot, title, text, fix) {
   slot.append(box);
 }
 
+// Share of the price, rounded down to two decimals so 19.999% never reads as 20%
+const shareOf = (part, whole) => `${Math.floor(part / whole * 1e4 + 1e-6) / 100}%`;
+
 const calcs = {
   ltt() {
     const price = val("#ltt-price");
@@ -226,9 +229,10 @@ const calcs = {
     let prem = 0, note = "Uses semi-annual compounding, as Canadian fixed-rate mortgages do.";
     const min = Math.ceil(minDown(price)), low = price > 0 && down < min;
     $("#pay-down").setAttribute("aria-invalid", String(low));
+    $("#pay-pct").textContent = price > 0 ? (down >= price ? "Paid in full, no mortgage" : `${shareOf(down, price)} down`) : "";
     if (low) {
       warn($("#pay-warn"), "Down payment too low.",
-        `The minimum allowed in Canada on a ${money(price)} home is ${money(min)} (${+(min / price * 100).toFixed(1)}%). You’re ${money(min - down)} short.`,
+        `The minimum allowed in Canada on a ${money(price)} home is ${money(min)} (${shareOf(min, price)}). You’re ${money(min - down)} short.`,
         { label: `Use ${money(min)}`, run: () => { $("#pay-down").value = min; calcs.payment(); $("#pay-down").focus(); } });
       // No lender could offer this mortgage, so don't show a payment for it
       for (const id of ["#pay-loan", "#pay-prem", "#pay-amount"]) $(id).textContent = "–";
@@ -314,6 +318,33 @@ function initCalculators() {
   });
   // Room for the rate details beside the form on wide screens; phones tap to open them
   if (matchMedia("(min-width: 861px)").matches) document.querySelectorAll("details.boc").forEach((d) => { d.open = true; });
+  // Rate graph: show the change nearest the finger or pointer; arrow keys step through them
+  document.querySelectorAll(".boc-graph").forEach((graph) => {
+    const plot = graph.querySelector(".boc-plot"), read = graph.querySelector(".boc-read"), dots = [...plot.querySelectorAll("i")];
+    const hint = read.textContent;
+    let at = -1;
+    const show = (i) => {
+      if (i === at) return;
+      at = i;
+      dots.forEach((d, k) => d.classList.toggle("is-on", k === i));
+      read.textContent = i < 0 ? hint : dots[i].dataset.say;
+      read.classList.toggle("is-on", i >= 0);
+    };
+    const nearest = (e) => {
+      const box = plot.getBoundingClientRect(), x = (e.clientX - box.left) / box.width * 100;
+      show(dots.reduce((best, d, k) => (Math.abs(d.dataset.x - x) < Math.abs(dots[best].dataset.x - x) ? k : best), 0));
+    };
+    plot.addEventListener("pointerdown", nearest);
+    plot.addEventListener("pointermove", nearest);
+    plot.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") show(-1); });
+    graph.addEventListener("blur", () => show(-1));
+    graph.addEventListener("keydown", (e) => {
+      const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      show(at < 0 ? dots.length - 1 : Math.min(dots.length - 1, Math.max(0, at + step)));
+    });
+  });
   // Show the first Bank of Canada announcement that hasn't passed yet
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Toronto" });
   document.querySelectorAll("[data-next]").forEach((el) => {

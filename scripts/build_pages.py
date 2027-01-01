@@ -208,10 +208,10 @@ HOME_KPIS
 </main>
 """
 
-def num_field(id_, label, value, step="1000", prefix="$", suffix="", extra=""):
+def num_field(id_, label, value, step="1000", prefix="$", suffix="", extra="", under=""):
     pre = f'<span class="affix">{prefix}</span>' if prefix else ""
     suf = f'<span class="affix">{suffix}</span>' if suffix else ""
-    return f"""<div class="field"><label for="{id_}">{label}</label><div class="affixed">{pre}<input id="{id_}" type="number" inputmode="decimal" min="0" step="{step}" value="{value}"{extra}>{suf}</div></div>"""
+    return f"""<div class="field"><label for="{id_}">{label}</label><div class="affixed">{pre}<input id="{id_}" type="number" inputmode="decimal" min="0" step="{step}" value="{value}"{extra}>{suf}</div>{under}</div>"""
 
 # Interest rates: data/rates.json. The Bank of Canada part is updated by .github/workflows/monthly-stats.yml
 import datetime
@@ -221,20 +221,30 @@ _day = lambda s: (lambda d: f"{d:%B} {d.day}, {d.year}")(datetime.date.fromisofo
 RATE_HINT = f'<p class="hint">Five-year fixed rates ran from about {MR["low"]:.1f}% to {MR["high"]:.1f}% in {datetime.date.fromisoformat(MR["asOf"]):%B %Y}. If a lender has quoted you, use that.</p>'
 
 def boc_bubble():
-    """One bubble: overnight rate and prime, with the last five changes inside. site.js opens it on wide screens."""
+    """One bubble: overnight rate and prime, with the last ten changes inside. site.js opens it on wide screens."""
     pr = RATES["prime"]
-    # Small line graph of the last five changes, oldest first. Every point carries its rate and date, so it needs no axis or tooltip.
-    pts = list(reversed(BOC["changes"][:5]))
+    # Step graph of the last ten changes on a real time scale, oldest first. The first, lowest and latest rates are labelled;
+    # site.js shows the others when someone taps or points at the graph, and the hidden list gives them all to screen readers.
+    pts = [(datetime.date.fromisoformat(d), v, c) for d, v, c in reversed(BOC["changes"][:10])]
+    first, last = pts[0][0], pts[-1][0]
     lo, hi = min(p[1] for p in pts), max(p[1] for p in pts)
-    y = lambda v: round(70 - (v - lo) / ((hi - lo) or 1) * 42, 1)
-    x = lambda i: round((i + .5) * 100 / len(pts), 1)
-    line = " ".join(f"{x(i)},{y(p[1])}" for i, p in enumerate(pts))
-    def point(i, p):
-        near = [q[1] for q in pts[max(i - 1, 0):i] + pts[i + 1:i + 2]]
-        low = " boc-low" if all(p[1] < v for v in near) else ""  # label goes under a low point, clear of the line
-        d = datetime.date.fromisoformat(p[0])
-        return f'<li><span class="boc-pt{low}" style="--y:{y(p[1])}%"><strong>{p[1]:.2f}%</strong></span><span>{d:%b} {d.day}<br>{d.year}</span></li>'
-    graph = f'''<div class="boc-graph"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="{line}"/></svg><ol style="--n:{len(pts)}">{"".join(point(i, p) for i, p in enumerate(pts))}</ol></div>'''
+    x = lambda d: round(3 + (d - first).days / ((last - first).days or 1) * 94, 2)
+    y = lambda v: round(82 - (v - lo) / ((hi - lo) or 1) * 60, 2)
+    line = f"{x(first)},{y(pts[0][1])}" + "".join(f" {x(q[0])},{y(p[1])} {x(q[0])},{y(q[1])}" for p, q in zip(pts, pts[1:]))
+    says = lambda d, v, c: f"{d:%b} {d.day}, {d.year}: {'up' if c > 0 else 'down'} {abs(c):.2f} to {v:.2f}%"
+    dots = "".join(f'<i style="--x:{x(d)}%;--y:{y(v)}%" data-x="{x(d)}" data-say="{says(d, v, c)}"></i>' for d, v, c in pts)
+    labels = f'<b class="is-first" style="--y:{y(pts[0][1])}%">{pts[0][1]:.2f}%</b><b class="is-last" style="--y:{y(pts[-1][1])}%">{pts[-1][1]:.2f}%</b>'
+    low = [p for p in pts if p[1] == lo][-1]
+    if 18 < x(low[0]) < 82: labels += f'<b class="is-low" style="--x:{x(low[0])}%;--y:{y(lo)}%">{lo:.2f}%</b>'
+    years = [(n, x(datetime.date(n, 1, 1))) for n in range(first.year + 1, last.year + 1)]
+    grid = "".join(f'<path d="M{g} 0V100"/>' for _, g in years)
+    ticks = "".join(f'<span style="--x:{g}%">{n}</span>' for n, g in years if 19 < g < 72)
+    graph = f'''<div class="boc-graph" tabindex="0" role="group" aria-label="Graph of the last {len(pts)} overnight rate changes. Use the left and right arrow keys to read each one.">
+            <p class="boc-read" aria-live="polite">Tap or point at the graph to see each change.</p>
+            <div class="boc-plot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g>{grid}</g><polyline points="{line}"/></svg>{dots}{labels}</div>
+            <div class="boc-axis" aria-hidden="true"><span class="is-first">{first:%b %Y}</span>{ticks}<span class="is-last">{last:%b %Y}</span></div>
+            <ul class="vh">{"".join(f"<li>{says(*p)}</li>" for p in reversed(pts))}</ul>
+          </div>'''
     # site.js moves this on to the following date once an announcement day has passed
     dates = [d for d in RATES["decisionDates"] if d > BOC["decided"]]
     nxt = f'<span class="boc-next" data-next="{",".join(dates)}">Next announcement: <strong>{_day(dates[0])}</strong></span>' if dates else ""
@@ -247,7 +257,7 @@ def boc_bubble():
           {nxt}
         </summary>
         <div class="boc-more">
-          <p class="boc-h"><a href="{BOC["source"]}" target="_blank" rel="noopener">Last five overnight rate changes</a></p>
+          <p class="boc-h"><a href="{BOC["source"]}" target="_blank" rel="noopener">Last ten overnight rate changes</a></p>
           {graph}
           <p>Prime is {pr["rate"]:.2f}% at {banks}. Variable mortgages follow it, except at TD, which uses its own {pr["tdMortgagePrime"]:.2f}%.</p>
         </div>
@@ -291,7 +301,7 @@ CALCULATORS = f"""
     <form class="calc-form" data-calc="payment" novalidate>
       <div class="field-row">
         {num_field("pay-price", "Purchase price", 650000)}
-        {num_field("pay-down", "Down payment", 65000, extra=' aria-describedby="pay-warn"')}
+        {num_field("pay-down", "Down payment", 65000, extra=' aria-describedby="pay-pct pay-warn"', under='<span class="hint under" id="pay-pct">10% down</span>')}
       </div>
       <div id="pay-warn" class="warn-slot" role="status"></div>
       <div class="field-row">
