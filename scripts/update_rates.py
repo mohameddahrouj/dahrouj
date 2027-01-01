@@ -2,7 +2,7 @@
 
 - After an announcement ("decisionDates", Wednesdays), a new rate takes effect the next business day. Once the Bank's
   official data feed shows that day, it goes in here. (The Bank's press release pages refuse automated tools.)
-- "changes" keeps the last five moves (holds are not listed).
+- "changes" keeps the last ten moves (holds are not listed).
 - Banks move prime the same day, by the same amount, so prime moves with it. The Bank's weekly prime series corrects it later if needed.
 Mortgage rates are not touched: they are checked by hand each month.
 """
@@ -32,7 +32,7 @@ def update(rates, announced, prime, today):
     if new is not None:
         diff = round(new - boc["rate"], 2)
         if abs(diff) > 1 or diff * 4 % 1: raise SystemExit(f"{new}% looks wrong next to {boc['rate']}%. Check it by hand.")
-        if diff: boc["changes"] = [[due[-1], new, diff]] + boc["changes"][:4]
+        if diff: boc["changes"] = [[due[-1], new, diff]] + boc["changes"][:9]
         boc.update(rate=new, decided=due[-1])
         label.append(f"overnight {new:.2f}% ({due[-1]})")
     if today > boc["decided"]:

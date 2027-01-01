@@ -711,14 +711,24 @@ h1, h2 { overflow-wrap: break-word; }
 .boc-more { display: grid; gap: 0.6rem; padding: 0 1.1rem 1rem; }
 .calc-intro .boc-more p { color: var(--ink); line-height: 1.5; }
 .calc-intro .boc-more .boc-h { font-weight: 700; padding-top: 0.75rem; border-top: 1px solid color-mix(in srgb, var(--brand) 18%, transparent); }
-.boc-graph { position: relative; --h: 6.25rem; }
-.boc-graph svg { position: absolute; inset: 0 0 auto; width: 100%; height: var(--h); overflow: visible; }
-.boc-graph polyline { fill: none; stroke: var(--brand); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.boc-graph ol { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); text-align: center; font-size: 0.78rem; line-height: 1.3; }
-.boc-pt { position: relative; display: block; height: var(--h); margin-bottom: 0.45rem; }
-.boc-pt::after { content: ""; position: absolute; left: 50%; top: var(--y); width: 13px; height: 13px; transform: translate(-50%, -50%); box-sizing: border-box; border: 2px solid var(--brand-soft); border-radius: 50%; background: var(--brand); }
-.boc-graph li:last-child .boc-pt::after { width: 17px; height: 17px; }
-.boc-pt strong { position: absolute; left: 0; right: 0; bottom: calc(100% - var(--y) + 0.55rem); font-size: 0.85rem; }
-.boc-low strong { bottom: auto; top: calc(var(--y) + 0.55rem); }
-@media (max-width: 340px) { .boc-graph ol, .boc-pt strong { font-size: 0.7rem; } }
+.boc-graph { display: grid; gap: 0.35rem; border-radius: 8px; }
+.calc-intro .boc-more .boc-read { color: var(--muted); min-height: 1.5em; }
+.calc-intro .boc-more .boc-read.is-on { color: var(--ink); font-weight: 600; }
+.boc-plot { position: relative; height: 8rem; cursor: crosshair; touch-action: pan-y; }
+.boc-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.boc-plot path, .boc-plot polyline { fill: none; vector-effect: non-scaling-stroke; }
+.boc-plot path { stroke: var(--brand); stroke-width: 1; opacity: 0.16; }
+.boc-plot polyline { stroke: var(--brand); stroke-width: 2; stroke-linejoin: round; }
+.boc-plot i { position: absolute; left: var(--x); top: var(--y); width: 11px; height: 11px; transform: translate(-50%, -50%); box-sizing: border-box; border: 2px solid var(--brand-soft); border-radius: 50%; background: var(--brand); }
+.boc-plot i.is-on { width: 19px; height: 19px; border-width: 3px; z-index: 1; }
+.boc-plot b { position: absolute; font-size: 0.85rem; line-height: 1.2; pointer-events: none; }
+.boc-plot .is-first { left: 1%; bottom: calc(100% - var(--y) + 0.6rem); }
+.boc-plot .is-last { right: 0; bottom: calc(100% - var(--y) + 0.6rem); }
+.boc-plot .is-low { left: var(--x); top: calc(var(--y) + 0.6rem); transform: translateX(-20%); padding: 0 0.25rem; background: var(--brand-soft); }
+.boc-axis { position: relative; height: 1.3em; font-size: 0.78rem; line-height: 1.3; }
+.boc-axis span { position: absolute; left: var(--x); white-space: nowrap; }
+@media (max-width: 340px) { .boc-axis span:not([class]) { display: none; } }
+.boc-axis .is-first { left: 0; } .boc-axis .is-last { left: auto; right: 0; }
 @media (max-width: 340px) { .boc summary { grid-template-columns: minmax(0, 1fr) auto; } .boc-fig:nth-child(2) { grid-row: 2; } .boc-chev { grid-column: 2; grid-row: 1; } }
+.field .under { min-height: 1.5em; }
+.field-row .field { align-content: start; }
