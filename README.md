@@ -46,4 +46,4 @@ To run it by hand: Actions tab → Monthly market stats → Run workflow (option
 
 One-time setting: Settings → Actions → General → Workflow permissions → allow GitHub Actions to create pull requests.
 
-The browser and Google icon is the D logo in purple on a transparent background: `assets/img/icon.svg` is the master, with `icon-48.png`, `icon-96.png`, `icon-192.png` and `favicon.ico` made from it. It uses a lighter purple (#7A4FE0) than the site so it shows on dark browser tabs. `apple-touch-icon.png` keeps a solid background because iPhones show transparency as black.
+The browser and Google icon is the D logo in the site’s dark purple (#260E58) on a transparent background: `assets/img/icon.svg`, with `favicon.ico` (16 to 192 px) made from it. The SVG switches to light purple when the browser is in dark mode, where dark purple can’t be seen. `apple-touch-icon.png` keeps a solid background because iPhones show transparency as black.

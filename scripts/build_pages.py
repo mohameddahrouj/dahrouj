@@ -21,9 +21,8 @@ def head(title, desc, extra=""):
   <meta property="og:title" content="{title}">
   <meta property="og:description" content="{desc}">
   <meta property="og:image" content="https://www.dahrouj.com/assets/img/hero-canal-1400.webp">
-  <link rel="icon" href="assets/img/icon-192.png" sizes="192x192" type="image/png">
-  <link rel="icon" href="assets/img/icon-96.png" sizes="96x96" type="image/png">
-  <link rel="icon" href="assets/img/icon-48.png" sizes="48x48" type="image/png">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/schibsted-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/schibsted-grotesk-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
