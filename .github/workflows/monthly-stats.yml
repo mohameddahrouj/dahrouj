@@ -74,7 +74,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # "true": new Bank of Canada and prime rates go live by themselves. "false": they wait in a pull request.
-      PUBLISH_RATES: "false"
+      PUBLISH_RATES: "true"
     steps:
       - uses: actions/checkout@v4
 
