@@ -1,6 +1,6 @@
 # dahrouj.com
 
-Real estate website (Right at Home Realty, Brokerage), hosted on GitHub Pages from `master`. There is no header bar (the menu lists What’s my home worth?, Ottawa Market, Moving to Ottawa and Contact; Cottages is linked from the home page, Selling, Buying and Ottawa neighbourhoods from the home page tiles, map and other pages, and Calculators from the footer, the buying guide, Moving to Ottawa and the market page): each page opens with the Dahrouj house logo standing in for the “D” of “dahrouj.com” (`assets/img/dahrouj-logo.png`, drawn in the site colour) and a Menu button. The brokerage logo is in the footer.
+Real estate website (Right at Home Realty, Brokerage), hosted on GitHub Pages from `master`. There is no header bar (the menu lists What’s my home worth?, Selling, Buying, Ottawa Market, Moving to Ottawa and Contact; the footer lists Neighbourhoods, Cottages, Calculators and Privacy): each page opens with the Dahrouj house logo standing in for the “D” of “dahrouj.com” (`assets/img/dahrouj-logo.png`, drawn in the site colour) and a Menu button. The brokerage logo is in the footer.
 
 ## Files
 
@@ -28,7 +28,7 @@ When a page is shared (text message, Facebook, LinkedIn, WhatsApp), the preview 
 
 ## Search engines and AI assistants
 
-Every page has its own title, description and canonical link. The home page carries `RealEstateAgent` structured data (services, areas served, topics), pages with common questions carry `FAQPage` data, and every inner page has breadcrumbs. Titles and descriptions are in the `PAGES` list in `scripts/build_pages.py`; the market page’s title and description pick up the new month by themselves. `sitemap.xml` (a page’s date moves only when the page changes) and `robots.txt` are generated with the pages, and `llms.txt` gives AI assistants a plain summary of the business. Keep the name, address and phone identical here, on Google Business Profile and on the brokerage roster.
+Every page has its own title, description and canonical link. The home page carries `RealEstateAgent` structured data (services, areas served, topics), pages with common questions carry `FAQPage` data, and every inner page has breadcrumbs. Titles and descriptions are in the `PAGES` list in `scripts/build_pages.py`; the market page’s title and description pick up the new month by themselves. `sitemap.xml` (a page’s date moves only when its title or main content changes, not the shared menu or footer) and `robots.txt` are generated with the pages, and `llms.txt` gives AI assistants a plain summary of the business. Keep the name, address and phone identical here, on Google Business Profile and on the brokerage roster.
 
 ## Contact and home value forms
 
@@ -45,3 +45,5 @@ The address box suggests real addresses as people type, using Geoapify's free pl
 To run it by hand: Actions tab → Monthly market stats → Run workflow (optionally enter a month like `2026-09`).
 
 One-time setting: Settings → Actions → General → Workflow permissions → allow GitHub Actions to create pull requests.
+
+The browser and Google icon is the D logo in the site’s dark purple (#260E58) on a transparent background: `assets/img/icon.svg`, with `favicon.ico` (16 to 192 px) made from it. The SVG switches to light purple when the browser is in dark mode, where dark purple can’t be seen. `apple-touch-icon.png` keeps a solid background because iPhones show transparency as black.

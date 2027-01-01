@@ -21,9 +21,8 @@ def head(title, desc, extra=""):
   <meta property="og:title" content="{title}">
   <meta property="og:description" content="{desc}">
   <meta property="og:image" content="https://www.dahrouj.com/assets/img/hero-canal-1400.webp">
-  <link rel="icon" href="assets/img/favicon-192x192.png" sizes="192x192" type="image/png">
-  <link rel="icon" href="assets/img/favicon-48x48.png" sizes="48x48" type="image/png">
-  <link rel="icon" href="assets/img/favicon-32x32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/schibsted-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/schibsted-grotesk-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -31,7 +30,7 @@ def head(title, desc, extra=""):
 </head>
 """
 
-NAV = [("home-value.html", "What’s my home worth?", "home-value"), ("market.html", "Ottawa Market", "market"),
+NAV = [("home-value.html", "What’s my home worth?", "home-value"), ("selling.html", "Selling", "selling"), ("buying.html", "Buying", "buying"), ("market.html", "Ottawa Market", "market"),
        ("moving-to-ottawa.html", "Moving to Ottawa", "moving")]
 if SHOW_FAIRFEE:
     NAV.append(("fairfee.html", '<span class="ff-word">Fair<b>Fee</b></span><sup>™</sup>', "fairfee"))
@@ -45,8 +44,8 @@ def header(active):
 <a class="skip" href="#main">Skip to content</a>
 <header class="top" id="top">
   <div class="wrap top-row">
-    <a class="brand" href="./" aria-label="dahrouj.com, home">
-      <span class="brand-mark" aria-hidden="true"></span><span class="brand-text" aria-hidden="true">ahrouj.com</span>
+    <a class="brand" href="./">
+      <span class="brand-mark" aria-hidden="true"></span><span class="brand-text"><span class="brand-d">d</span>ahrouj.com</span>
     </a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">
       <span class="menu-icon" aria-hidden="true"></span><span class="menu-label">Menu</span>
@@ -70,6 +69,8 @@ FOOTER = f"""
       <span class="brokerage-name"><span class="agent-name">Mohamed Dahrouj, Sales Representative</span><span>Right at Home Realty, Brokerage</span></span>
     </div>
     <nav class="foot-meta" aria-label="Footer">
+      <a class="foot-link" href="neighbourhoods.html">Neighbourhoods</a>
+      <a class="foot-link" href="cottages.html">Cottages</a>
       <a class="foot-link" href="calculators.html">Calculators</a>
       <a class="foot-link" href="privacy.html">Privacy</a>
       <button class="foot-link legal-btn" type="button" aria-expanded="false" aria-controls="legal-text">Legal</button>
@@ -432,6 +433,7 @@ CONTACT = """
     <div class="field">
       <label for="c-topic">How can we help?</label>
       <select id="c-topic" name="topic">
+        <option value="">Choose one</option>
         <option>Selling a home</option>
         <option>Buying a home</option>
         <option>Starting a custom home search</option>
@@ -973,6 +975,8 @@ svg_map = (ROOT / "assets/img/office-map.svg").read_text()
 old = (ROOT / "sitemap.xml").read_text() if (ROOT / "sitemap.xml").exists() else ""
 lastmod = dict(re.findall(r"<loc>https://www.dahrouj.com/([^<]*)</loc><lastmod>([^<]*)</lastmod>", old))
 changed = set()
+# What counts as a change for the sitemap date: the title and the page itself, not the shared menu, footer or icons
+content = lambda h: (re.findall(r"<title>.*?</title>", h), re.findall(r"<main.*?</main>", h, re.S))
 for name, html in pages.items():
     url = "https://www.dahrouj.com/" + ("" if name == "index.html" else name)
     img, alt = SHARE.get(name, SHARE["index.html"])
@@ -984,8 +988,9 @@ for name, html in pages.items():
     html = html.replace('  <meta property="og:type" content="website">', f'  <link rel="canonical" href="{url}">\n  <meta property="og:url" content="{url}">\n  <meta property="og:type" content="website">', 1)
     foot = re.sub(r'<nav class="callbar".*?</nav>\n', "", FOOTER, flags=re.S) if name in ("contact.html", "home-value.html") else FOOTER
     html = (html + foot).replace("OFFICE_MAP_SVG", svg_map).replace("OFFICE_LAT", f"{geo['lat']:.5f}").replace("OFFICE_LON", f"{geo['lon']:.5f}")
-    if not (ROOT / name).exists() or (ROOT / name).read_text() != html:
-        changed.add(name)
+    before = (ROOT / name).read_text() if (ROOT / name).exists() else ""
+    if before != html:
+        if content(before) != content(html): changed.add(name)
         (ROOT / name).write_text(html)
         print("wrote", name)
 

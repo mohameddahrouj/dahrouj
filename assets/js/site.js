@@ -629,11 +629,31 @@ function initForm(form) {
     if (ok && el.name === "contact") ok = /@.+\./.test(v) || v.replace(/\D/g, "").length >= 10;
     return ok;
   };
+  // What to fix, in words, shown right under the field
+  const problem = (el) => {
+    if (el.type === "checkbox") return "Tick the box so we’re allowed to email you.";
+    if (el.name === "contact" && el.value) return "Enter a phone number with area code, or a full email address.";
+    if (el.type === "email" && el.value) return "Enter a full email address, like name@example.com.";
+    const lab = form.querySelector(`label[for="${el.id}"]`);
+    return `Add your ${lab ? lab.firstChild.textContent.trim().toLowerCase() : "details"}.`;
+  };
+  const mark = (el, text) => {
+    const id = `${el.id}-err`, ids = (el.getAttribute("aria-describedby") || "").split(" ").filter((d) => d && d !== id);
+    let note = document.getElementById(id);
+    el.setAttribute("aria-invalid", text ? "true" : "false");
+    if (text && !note) {
+      note = document.createElement("p");
+      note.id = id; note.className = "field-err";
+      (el.type === "checkbox" ? el.closest("label") : el).after(note);
+    }
+    if (text) { note.textContent = text; ids.unshift(id); } else if (note) note.remove();
+    if (ids.length) el.setAttribute("aria-describedby", ids.join(" ")); else el.removeAttribute("aria-describedby");
+  };
   // Clear an error as soon as the field is fixed, whether typed, pasted or filled in by the browser's autofill
   const recheck = (e) => {
     const el = e.target;
     if (el.getAttribute("aria-invalid") !== "true" || !valid(el)) return;
-    el.setAttribute("aria-invalid", "false");
+    mark(el, "");
     if (!form.querySelector('[aria-invalid="true"]') && !status.classList.contains("ok")) status.textContent = "";
   };
   form.addEventListener("input", recheck);
@@ -645,16 +665,11 @@ function initForm(form) {
     form.querySelectorAll("[required]").forEach((el) => {
       if (el.name === "contact" || el.type === "email") el.value = el.value.trim();
       const ok = valid(el);
-      el.setAttribute("aria-invalid", ok ? "false" : "true");
+      mark(el, ok ? "" : problem(el));
       if (!ok && !bad) bad = el;
     });
     if (bad) {
-      const lab = form.querySelector(`label[for="${bad.id}"]`);
-      const name = lab ? lab.firstChild.textContent.trim().toLowerCase() : "details";
-      status.textContent = bad.type === "checkbox" ? "Tick the box so we’re allowed to email you."
-        : bad.name === "contact" && bad.value
-        ? "Enter a phone number with area code, or a full email address."
-        : bad.type === "email" && bad.value ? "Enter a full email address, like name@example.com." : `Add your ${name} to send this.`;
+      status.textContent = "Not sent yet. Check what’s marked in red.";
       bad.focus();
       return;
     }
@@ -665,6 +680,7 @@ function initForm(form) {
     const data = Object.fromEntries(new FormData(form));
     if (data.botcheck) return;
     delete data.botcheck;
+    if (data.topic === "") data.topic = "No topic chosen";
     const payload = {
       access_key: WEB3FORMS_KEY,
       subject: {
